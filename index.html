@@ -22,6 +22,17 @@ input[type=range].hf::-webkit-slider-runnable-track{background:transparent;heigh
 input[type=range].hf::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:3px;border-radius:50%;background:var(--thumb);border:3px solid #FFFFFF;box-shadow:0 0 0 1px #E4E4E8,0 2px 6px rgba(20,20,26,0.22)}
 input[type=range].hf::-moz-range-track{background:transparent;height:28px}
 input[type=range].hf::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--thumb);border:3px solid #FFFFFF;box-shadow:0 0 0 1px #E4E4E8,0 2px 6px rgba(20,20,26,0.22)}
+.hf-root .opt>:not(.prog-tabs){animation:progIn 420ms cubic-bezier(0.22,1,0.36,1) both}
+.hf-root #card-conv{--dx:18px}
+.hf-root #card-isl{--dx:-18px}
+@keyframes progIn{from{opacity:0;transform:translateX(var(--dx,0))}to{opacity:1;transform:none}}
+.prog-tab{transition:border-color 260ms ease,background-color 260ms ease,transform 160ms ease}
+.prog-tab:active{transform:scale(0.98)}
+.prog-ring{transition:box-shadow 260ms cubic-bezier(0.34,1.56,0.64,1)}
+@media (prefers-reduced-motion: reduce){.hf-root .opt>:not(.prog-tabs){animation:none}.prog-tab,.prog-ring{transition:none}}
+.rate-thumb{transition:transform 360ms cubic-bezier(0.22,1,0.36,1)}
+.rate-opt{transition:color 240ms ease}
+@media (prefers-reduced-motion: reduce){.rate-thumb,.rate-opt{transition:none}}
 .hscroll{scrollbar-width:none}
 .hscroll::-webkit-scrollbar{display:none}
 html,body{background:#FFFFFF}
@@ -54,7 +65,7 @@ html,body{background:#FFFFFF}
 .hf-root .acc{box-shadow:var(--sh-rest);transition:box-shadow var(--dur-close) var(--ease-close)}
 .hf-root .acc[data-open="true"]{box-shadow:var(--sh-open);transition:box-shadow var(--dur-open) var(--ease-open)}
 .hf-root .opt{box-shadow:0 0 0 1.5px #E4E4E8,var(--sh-rest)}
-.hf-root .opt[data-open="true"]{box-shadow:0 0 0 2px var(--accent),var(--sh-opt-open)}
+.hf-root .opt[data-open="true"]{box-shadow:0 0 0 1.5px #E4E4E8,var(--sh-opt-open)}
 /* panel: grid-template-rows 0fr -> 1fr, hidden from tab order when closed */
 .hf-root .acc-panel{display:grid;grid-template-rows:0fr;visibility:hidden;
   transition:grid-template-rows var(--dur-close) var(--ease-close) var(--close-lag),visibility 0s linear calc(var(--dur-close) + var(--close-lag))}
@@ -105,7 +116,7 @@ html,body{background:#FFFFFF}
 
   <!-- Header -->
   <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 24px 0;height:60px">
-    <span style="font-size:14px;font-weight:600;color:{{accent}}">بنك مصر</span>
+    <a href="old.html" style="display:flex;align-items:center;min-height:44px;font-size:14px;font-weight:600;color:{{accent}}">بنك مصر</a>
     <button aria-label="الإشعارات" style="width:44px;height:44px;border-radius:50%;border:0;background:#F4F4F7;display:flex;align-items:center;justify-content:center;padding:0;margin-top:-8px">
       <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#14141A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg>
     </button>
@@ -293,10 +304,11 @@ html,body{background:#FFFFFF}
 <div class="hf-root" dir="rtl" lang="ar" style="--k:{{slow}};--accent:{{accent}};position:relative;width:100%;min-height:100%;background:linear-gradient(180deg,#E8E0DA 0%,#F4EFEB 26%,#FFFFFF 58%);font-family:'Cairo',system-ui,sans-serif;color:#14141A;overflow:hidden">
 
   <!-- Back -->
-  <div style="padding:16px 24px 0;height:60px">
+  <div style="padding:16px 24px 0;height:60px;display:flex;align-items:flex-start;justify-content:space-between">
     <button type="button" onClick="{{goHome}}" aria-label="رجوع" style="border:0;background:transparent;border-radius:50%;-webkit-appearance:none;appearance:none;padding:0;font-family:inherit;cursor:pointer;text-align:start;color:inherit;display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin-inline-start:-10px;margin-top:-8px">
       <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#14141A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"></path></svg>
     </button>
+    <a href="old.html" aria-label="التبديل إلى الحاسبة القديمة" onClick="{{shareGo}}" style="display:flex;align-items:center;min-height:44px;margin-top:-8px;margin-inline-end:-4px;padding:0 4px;font-size:15px;font-weight:700;color:{{accent}};letter-spacing:0.2px">بنك مصر</a>
   </div>
 
 
@@ -479,50 +491,35 @@ html,body{background:#FFFFFF}
                   <h2 style="margin:0;font-size:18px;line-height:1.5;font-weight:700;color:#14141A">التمويل المتاح لك</h2>
                   <p style="margin:0;display:flex;align-items:baseline;gap:6px;color:#14141A">
                     <span style="font-size:34px;line-height:1.2;font-weight:700;letter-spacing:-0.5px">{{heroApproved}}</span>
-                    <span style="font-size:15px;line-height:1.4;font-weight:600;color:#5B5B66">ج.م</span>
+                    <span style="font-size:15px;line-height:1.4;font-weight:400;color:#5B5B66">EGP</span>
                   </p>
+                  <sc-if value="{{showMore}}" hint-placeholder-val="{{ false }}">
+                    <p style="margin:0;font-size:12.5px;line-height:1.6;font-weight:400;color:#14141A">ويمكنك الحصول على تمويل حتى {{capShown}} EGP</p>
+                  </sc-if>
                 </div>
-                <sc-if value="{{showIsl}}" hint-placeholder-val="{{ false }}">
-                  <div role="tablist" aria-label="نوع التمويل" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
-                    <sc-for list="{{progTabs}}" as="t" hint-placeholder-count="2">
-                      <button type="button" role="tab" aria-selected="{{t.selected}}" aria-controls="{{t.controls}}" onClick="{{t.pick}}" style="display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px;border-radius:14px;border:{{t.border}};background:{{t.bg}};font-family:inherit;text-align:start;color:#14141A;cursor:pointer">
-                        <span style="display:flex;align-items:center;gap:8px">
-                          <span aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;box-shadow:{{t.ring}}"></span>
-                          <span style="font-size:14.5px;line-height:1.4;font-weight:700">{{t.label}}</span>
-                        </span>
-                        <span style="font-size:12px;line-height:1.5;color:#44444D">{{t.note}}</span>
-                        <span style="display:flex;flex-wrap:wrap;gap:4px">
-                          <sc-for list="{{t.rates}}" as="r" hint-placeholder-count="2">
-                            <span style="padding:3px 9px;border-radius:999px;background:#E3EEFB;font-size:11.5px;line-height:1.5;font-weight:700;color:#1D4F91">{{r.label}}</span>
-                          </sc-for>
-                        </span>
-                      </button>
-                    </sc-for>
-                  </div>
-                </sc-if>
-                <div style="height:1px;background:#F0F0F3"></div>
-                <div style="display:flex;flex-direction:column;gap:6px">
-                  <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));grid-template-rows:68px;gap:12px">
+                <div style="display:flex;flex-direction:column;gap:6px;margin-top:-4px">
+                  <input id="kb-proxy" type="text" inputmode="numeric" tabindex="-1" aria-hidden="true" style="position:fixed;top:40%;left:0;width:1px;height:1px;margin:0;padding:0;border:0;opacity:0;font-size:16px;pointer-events:none">
+                  <div style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));grid-template-rows:60px;gap:12px">
                   <div style="min-width:0;grid-column:{{priceCol}};display:{{priceShow}}">
                     <sc-if value="{{priceView}}" hint-placeholder-val="{{ true }}">
-                      <button type="button" onClick="{{editPrice}}" aria-label="تعديل سعر العقار" style="width:100%;min-width:0;height:68px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;margin:0 -8px;padding:0 8px;border:0;border-radius:10px;background:transparent;font-family:inherit;text-align:start;color:inherit;cursor:pointer;box-sizing:content-box">
+                      <button type="button" onClick="{{editPrice}}" aria-label="تعديل سعر العقار" style="width:100%;min-width:0;height:60px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;margin:0 -8px;padding:0 8px;border:0;border-radius:10px;background:transparent;font-family:inherit;text-align:start;color:inherit;cursor:pointer;box-sizing:content-box">
                         <span style="display:flex;align-items:center;gap:6px">
                           <span style="font-size:12.5px;line-height:1.5;color:#5B5B66">سعر العقار</span>
                           <span style="display:flex;color:{{accent}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
                         </span>
-                        <span style="font-size:15px;line-height:1.5;font-weight:700;color:#14141A;white-space:nowrap">{{priceShown}} ج.م</span>
+                        <span style="font-size:15px;line-height:1.5;font-weight:700;color:#14141A;white-space:nowrap">{{priceShown}} <span style="font-weight:400">EGP</span></span>
                       </button>
                     </sc-if>
                     <sc-if value="{{priceEditing}}" hint-placeholder-val="{{ false }}">
-                      <div style="display:flex;align-items:center;gap:8px;height:68px;box-sizing:border-box;padding-block:6px;padding-inline:14px 8px;border-radius:14px;border:1.5px solid {{resultPriceBorder}};background:#FFFFFF">
+                      <div style="display:flex;align-items:center;gap:8px;height:60px;box-sizing:border-box;padding-block:4px;padding-inline:14px 8px;border-radius:14px;border:1.5px solid {{resultPriceBorder}};background:#FFFFFF">
                         <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
-                          <span aria-live="polite" style="font-size:13px;line-height:1.5;color:{{fieldLabelColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{priceFieldLabel}}</span>
+                          <span aria-live="polite" style="font-size:12px;line-height:1.4;color:{{fieldLabelColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{priceFieldLabel}}</span>
                           <span style="display:flex;align-items:baseline;gap:6px">
-                            <input id="result-price" type="text" inputmode="numeric" value="{{price}}" onChange="{{setPrice}}" onKeyDown="{{fieldKey}}" style="flex:1;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;font-size:20px;line-height:1.4;font-weight:700;color:#14141A;outline:none;text-align:start">
-                            <span style="font-size:14px;color:#5B5B66">ج.م</span>
+                            <input id="result-price" type="text" inputmode="numeric" value="{{price}}" onChange="{{setPrice}}" onKeyDown="{{fieldKey}}" style="flex:1;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;font-size:18px;line-height:1.3;font-weight:700;color:#14141A;outline:none;text-align:start">
+                            <span style="font-size:14px;font-weight:400;color:#5B5B66">EGP</span>
                           </span>
                         </label>
-                        <button type="button" onClick="{{doneField}}" aria-label="حفظ سعر العقار" style="flex:none;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                        <button type="button" onClick="{{doneField}}" aria-label="حفظ سعر العقار" style="flex:none;width:44px;height:44px;padding:0;border:0;border-radius:11px;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer">
                           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                         </button>
                       </div>
@@ -530,24 +527,24 @@ html,body{background:#FFFFFF}
                   </div>
                   <div style="min-width:0;grid-column:{{downCol}};display:{{downShow}}">
                     <sc-if value="{{downView}}" hint-placeholder-val="{{ true }}">
-                      <button type="button" onClick="{{editDown}}" aria-label="تعديل الدفعة المقدمة" style="width:100%;min-width:0;height:68px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;margin:0 -8px;padding:0 8px;border:0;border-radius:10px;background:transparent;font-family:inherit;text-align:start;color:inherit;cursor:pointer;box-sizing:content-box">
+                      <button type="button" onClick="{{editDown}}" aria-label="تعديل الدفعة المقدمة" style="width:100%;min-width:0;height:60px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:0;margin:0 -8px;padding:0 8px;border:0;border-radius:10px;background:transparent;font-family:inherit;text-align:start;color:inherit;cursor:pointer;box-sizing:content-box">
                         <span style="display:flex;align-items:center;gap:6px">
                           <span style="font-size:12.5px;line-height:1.5;color:#5B5B66">الدفعة المقدمة</span>
                           <span style="display:flex;color:{{accent}}"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></span>
                         </span>
-                        <span style="font-size:15px;line-height:1.5;font-weight:700;color:#14141A;white-space:nowrap">{{downShown}} ج.م</span>
+                        <span style="font-size:15px;line-height:1.5;font-weight:700;color:#14141A;white-space:nowrap">{{downShown}} <span style="font-weight:400">EGP</span></span>
                       </button>
                     </sc-if>
                     <sc-if value="{{downEditing}}" hint-placeholder-val="{{ false }}">
-                      <div style="display:flex;align-items:center;gap:8px;height:68px;box-sizing:border-box;padding-block:6px;padding-inline:14px 8px;border-radius:14px;border:1.5px solid {{resultPriceBorder}};background:#FFFFFF">
+                      <div style="display:flex;align-items:center;gap:8px;height:60px;box-sizing:border-box;padding-block:4px;padding-inline:14px 8px;border-radius:14px;border:1.5px solid {{resultPriceBorder}};background:#FFFFFF">
                         <label style="flex:1;min-width:0;display:flex;flex-direction:column;gap:2px">
-                          <span aria-live="polite" style="font-size:13px;line-height:1.5;color:{{fieldLabelColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{downFieldLabel}}</span>
+                          <span aria-live="polite" style="font-size:12px;line-height:1.4;color:{{fieldLabelColor}};white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{{downFieldLabel}}</span>
                           <span style="display:flex;align-items:baseline;gap:6px">
-                            <input id="result-down" type="text" inputmode="numeric" value="{{down}}" onChange="{{setDown}}" onKeyDown="{{fieldKey}}" style="flex:1;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;font-size:20px;line-height:1.4;font-weight:700;color:#14141A;outline:none;text-align:start">
-                            <span style="font-size:14px;color:#5B5B66">ج.م</span>
+                            <input id="result-down" type="text" inputmode="numeric" value="{{down}}" onChange="{{setDown}}" onKeyDown="{{fieldKey}}" style="flex:1;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;font-size:18px;line-height:1.3;font-weight:700;color:#14141A;outline:none;text-align:start">
+                            <span style="font-size:14px;font-weight:400;color:#5B5B66">EGP</span>
                           </span>
                         </label>
-                        <button type="button" onClick="{{doneField}}" aria-label="حفظ الدفعة المقدمة" style="flex:none;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer">
+                        <button type="button" onClick="{{doneField}}" aria-label="حفظ الدفعة المقدمة" style="flex:none;width:44px;height:44px;padding:0;border:0;border-radius:11px;background:{{accent}};color:#FFFFFF;display:flex;align-items:center;justify-content:center;cursor:pointer">
                           <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
                         </button>
                       </div>
@@ -561,10 +558,31 @@ html,body{background:#FFFFFF}
 
 <sc-if value="{{showConvCard}}" hint-placeholder-val="{{ true }}">
           <div class="acc opt" id="card-conv" data-open="{{convAria}}" style="border-radius:18px;background:#FFFFFF;overflow:hidden">
-            <label class="acc-head" id="conv-head" style="position:relative;display:flex;flex-direction:column;gap:12px;padding:14px 16px;cursor:{{headCursor}}">
+              <sc-if value="{{showIsl}}" hint-placeholder-val="{{ false }}">
+                <div class="prog-tabs" style="padding:16px 16px 2px">
+                  <div role="tablist" aria-label="نوع التمويل" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+                    <sc-for list="{{progTabs}}" as="t" hint-placeholder-count="2">
+                      <button type="button" class="prog-tab" role="tab" aria-selected="{{t.selected}}" aria-controls="{{t.controls}}" onClick="{{t.pick}}" style="display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px;border-radius:14px;border:{{t.border}};background:{{t.bg}};font-family:inherit;text-align:start;color:#14141A;cursor:pointer">
+                        <span style="display:flex;align-items:center;gap:8px">
+                          <span class="prog-ring" aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;box-shadow:{{t.ring}}"></span>
+                          <span style="font-size:14.5px;line-height:1.4;font-weight:700">{{t.label}}</span>
+                        </span>
+                        <span style="font-size:12px;line-height:1.5;color:#5B5B66;margin-bottom:-2px">نوع الفائدة</span>
+                        <span style="display:flex;flex-wrap:wrap;gap:4px">
+                          <sc-for list="{{t.rates}}" as="r" hint-placeholder-count="2">
+                            <span style="padding:3px 9px;border-radius:999px;background:#E3EEFB;font-size:11.5px;line-height:1.5;font-weight:700;color:#1D4F91">{{r.label}}</span>
+                          </sc-for>
+                        </span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
+            <label class="acc-head" id="conv-head" style="position:relative;display:flex;flex-direction:column;gap:12px;padding:{{convHeadPad}};cursor:{{headCursor}}">
               <sc-if value="{{showPick}}" hint-placeholder-val="{{ true }}">
                 <input class="sr" type="radio" name="fin-type" value="conv" aria-controls="conv-panel" onClick="{{convPick}}">
               </sc-if>
+              <sc-if value="{{showTitle}}" hint-placeholder-val="{{ true }}">
               <span style="display:flex;align-items:center;gap:12px;min-height:44px">
                 <sc-if value="{{showPick}}" hint-placeholder-val="{{ true }}">
                   <span class="dot" aria-hidden="true"></span>
@@ -577,25 +595,27 @@ html,body{background:#FFFFFF}
                   <svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B7A99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
                 </sc-if>
               </span>
-              <span style="display:flex;gap:10px">
-                <span style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F4F7">
-                  <span style="font-size:12px;line-height:1.5;color:#5B5B66">التمويل المتاح</span>
-                  <span style="font-size:16px;line-height:1.4;font-weight:700;color:#14141A">{{convApproved}}</span>
-                </span>
-                <span style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F4F7">
-                  <span style="font-size:12px;line-height:1.5;color:#5B5B66">القسط الشهري</span>
-                  <span style="font-size:16px;line-height:1.4;font-weight:700;color:#14141A">{{convInstallment}}</span>
-                </span>
-              </span>
+              </sc-if>
             </label>
-            <div role="group" aria-labelledby="conv-rate-label" style="display:flex;flex-direction:column;gap:8px;padding:0 16px 16px">
+            <div role="group" aria-labelledby="conv-rate-label" style="display:flex;flex-direction:column;gap:8px;padding:{{ratePad}}">
               <span id="conv-rate-label" style="font-size:12px;line-height:1.5;color:#5B5B66">نوع الفائدة</span>
-              <div role="radiogroup" aria-labelledby="conv-rate-label" style="display:flex;gap:4px;padding:4px;border-radius:14px;background:#F4F4F7;border:1px solid #E4E4E8">
+              <div role="radiogroup" aria-labelledby="conv-rate-label" style="position:relative;display:flex;gap:4px;padding:4px;border-radius:14px;background:#F4F4F7;border:1px solid #E4E4E8">
+                <span class="rate-thumb" aria-hidden="true" style="position:absolute;top:4px;bottom:4px;right:4px;width:calc((100% - 12px) / 2);border-radius:11px;background:#FFFFFF;border:1px solid {{accent}};box-shadow:0 2px 6px rgba(20,20,26,0.08);transform:{{rateThumb}}"></span>
                 <sc-for list="{{convRateTabs}}" as="k" hint-placeholder-count="2">
-                  <button type="button" role="radio" aria-checked="{{k.selected}}" onClick="{{k.pick}}" style="flex:1;min-height:44px;border:1px solid {{k.border}};border-radius:11px;background:{{k.bg}};color:{{k.color}};font-family:inherit;font-size:14.5px;font-weight:{{k.weight}};cursor:pointer;box-shadow:{{k.shadow}}">{{k.label}}</button>
+                  <button type="button" role="radio" aria-checked="{{k.selected}}" onClick="{{k.pick}}" class="rate-opt" style="position:relative;z-index:1;flex:1;min-height:44px;border:1px solid transparent;border-radius:11px;background:transparent;color:{{k.color}};font-family:inherit;font-size:14.5px;font-weight:{{k.weight}};cursor:pointer">{{k.label}}</button>
                 </sc-for>
               </div>
               <p style="margin:0 2px;font-size:12px;line-height:1.6;color:#44444D">{{convRateHint}}</p>
+            </div>
+            <div style="display:flex;gap:10px;padding:0 16px 16px">
+                <span style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F4F7">
+                  <span style="font-size:12px;line-height:1.5;color:#5B5B66">القسط الشهري</span>
+                  <span style="font-size:16px;line-height:1.4;font-weight:700;color:#14141A">{{convInstallment}} <span style="font-weight:400">EGP</span></span>
+                </span>
+                <span style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F4F7">
+                  <span style="font-size:12px;line-height:1.5;color:#5B5B66">التمويل المتاح</span>
+                  <span style="font-size:16px;line-height:1.4;font-weight:700;color:#14141A">{{convApproved}} <span style="font-weight:400">EGP</span></span>
+                </span>
             </div>
             <div class="acc-panel" id="conv-panel" role="region" aria-labelledby="conv-head">
               <div class="acc-inner">
@@ -603,9 +623,9 @@ html,body{background:#FFFFFF}
                   <h3 style="margin:12px 0 0;font-size:17px;line-height:1.5;font-weight:700;color:#14141A">مدة السداد والفائدة</h3>
       <!-- Period -->
       <div style="display:flex;flex-direction:column;gap:12px">
-        <label style="display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:14px;border:1px solid {{monthsBorder}};background:#FAFAFB">
-          <span style="font-size:13px;line-height:1.5;color:#5B5B66">مدة السداد (بالشهور)</span>
-          <input type="text" inputmode="numeric" maxlength="3" value="{{months}}" placeholder="أدخل عدد الشهور" onChange="{{setMonths}}" style="width:100%;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;font-size:16px;line-height:1.5;font-weight:700;color:#14141A;outline:none;text-align:start">
+        <label style="display:flex;flex-direction:column;gap:0;padding:7px 14px;border-radius:12px;border:1px solid {{monthsBorder}};background:#FAFAFB">
+          <span style="font-size:12px;line-height:1.5;color:#5B5B66">مدة السداد (بالشهور)</span>
+          <input type="text" inputmode="numeric" maxlength="3" value="{{months}}" placeholder="أدخل عدد الشهور" onChange="{{setMonths}}" style="width:100%;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;font-size:16px;line-height:1.35;font-weight:700;color:#14141A;outline:none;text-align:start">
         </label>
         <div style="padding:0 4px">
           <div style="position:relative;height:28px">
@@ -628,14 +648,14 @@ html,body{background:#FFFFFF}
                     <sc-for list="{{convRows}}" as="r" hint-placeholder-count="7">
                       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #ECECF0">
                         <span style="font-size:13.5px;line-height:1.5;color:#5B5B66">{{r.label}}</span>
-                        <span style="font-size:14.5px;line-height:1.5;font-weight:700;color:#14141A;text-align:start">{{r.value}}</span>
+                        <span style="font-size:14.5px;line-height:1.5;font-weight:700;color:#14141A;text-align:start">{{r.value}}<sc-if value="{{r.cur}}" hint-placeholder-val="{{ false }}"> <span style="font-weight:400">EGP</span></sc-if></span>
                       </div>
                     </sc-for>
                   </div>
 
-                  <div style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#F8E7E9">
-                    <svg aria-hidden="true" style="flex:none;margin-top:2px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-                    <p style="margin:0;flex:1;font-size:12.5px;line-height:1.7;color:#3A1A20">{{convNote}}</p>
+                  <div style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#E3EEFB">
+                    <svg aria-hidden="true" style="flex:none;margin-top:2px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4F91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                    <p style="margin:0;flex:1;font-size:12.5px;line-height:1.7;color:#0F2A4D">{{convNote}}</p>
                   </div>
 
                   <button type="button" style="border:0;font-family:inherit;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:{{accent}};color:#FFFFFF;font-size:17px;font-weight:700">اطلب تمويلاً عقارياً</button>
@@ -646,10 +666,31 @@ html,body{background:#FFFFFF}
 </sc-if>
 <sc-if value="{{showIslCard}}" hint-placeholder-val="{{ false }}">
           <div class="acc opt" id="card-isl" data-open="{{islAria}}" style="border-radius:18px;background:#FFFFFF;overflow:hidden">
+              <sc-if value="{{showIsl}}" hint-placeholder-val="{{ false }}">
+                <div class="prog-tabs" style="padding:16px 16px 2px">
+                  <div role="tablist" aria-label="نوع التمويل" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:8px">
+                    <sc-for list="{{progTabs}}" as="t" hint-placeholder-count="2">
+                      <button type="button" class="prog-tab" role="tab" aria-selected="{{t.selected}}" aria-controls="{{t.controls}}" onClick="{{t.pick}}" style="display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:12px;border-radius:14px;border:{{t.border}};background:{{t.bg}};font-family:inherit;text-align:start;color:#14141A;cursor:pointer">
+                        <span style="display:flex;align-items:center;gap:8px">
+                          <span class="prog-ring" aria-hidden="true" style="flex:none;width:18px;height:18px;border-radius:50%;box-shadow:{{t.ring}}"></span>
+                          <span style="font-size:14.5px;line-height:1.4;font-weight:700">{{t.label}}</span>
+                        </span>
+                        <span style="font-size:12px;line-height:1.5;color:#5B5B66;margin-bottom:-2px">نوع الفائدة</span>
+                        <span style="display:flex;flex-wrap:wrap;gap:4px">
+                          <sc-for list="{{t.rates}}" as="r" hint-placeholder-count="2">
+                            <span style="padding:3px 9px;border-radius:999px;background:#E3EEFB;font-size:11.5px;line-height:1.5;font-weight:700;color:#1D4F91">{{r.label}}</span>
+                          </sc-for>
+                        </span>
+                      </button>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-if>
             <label class="acc-head" id="isl-head" style="position:relative;display:flex;flex-direction:column;gap:12px;padding:14px 16px;cursor:{{headCursor}}">
               <sc-if value="{{showPick}}" hint-placeholder-val="{{ true }}">
                 <input class="sr" type="radio" name="fin-type" value="isl" aria-controls="isl-panel" onClick="{{islPick}}">
               </sc-if>
+              <sc-if value="{{showTitle}}" hint-placeholder-val="{{ true }}">
               <span style="display:flex;align-items:center;gap:12px;min-height:44px">
                 <sc-if value="{{showPick}}" hint-placeholder-val="{{ true }}">
                   <span class="dot" aria-hidden="true"></span>
@@ -662,19 +703,20 @@ html,body{background:#FFFFFF}
                   <svg class="chev" aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B7A99" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
                 </sc-if>
               </span>
-              <span style="display:flex;gap:10px">
-                <span style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F4F7">
-                  <span style="font-size:12px;line-height:1.5;color:#5B5B66">التمويل المتاح</span>
-                  <span style="font-size:16px;line-height:1.4;font-weight:700;color:#14141A">{{islApproved}}</span>
-                </span>
-                <span style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F4F7">
-                  <span style="font-size:12px;line-height:1.5;color:#5B5B66">القسط الشهري</span>
-                  <span style="font-size:16px;line-height:1.4;font-weight:700;color:#14141A">{{islInstallment}}</span>
-                </span>
-              </span>
+              </sc-if>
               <span style="display:flex;align-items:center;flex-wrap:wrap;gap:6px">
                 <span style="font-size:12px;line-height:1.5;color:#5B5B66;margin-inline-end:2px">نوع الفائدة</span>
                 <span style="padding:5px 11px;border-radius:999px;background:#E3EEFB;font-size:12.5px;line-height:1.5;font-weight:700;color:#1D4F91">متغيرة {{islVar}}</span>
+              </span>
+              <span style="display:flex;gap:10px">
+                <span style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F4F7">
+                  <span style="font-size:12px;line-height:1.5;color:#5B5B66">القسط الشهري</span>
+                  <span style="font-size:16px;line-height:1.4;font-weight:700;color:#14141A">{{islInstallment}} <span style="font-weight:400">EGP</span></span>
+                </span>
+                <span style="flex:1;display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:#F4F4F7">
+                  <span style="font-size:12px;line-height:1.5;color:#5B5B66">التمويل المتاح</span>
+                  <span style="font-size:16px;line-height:1.4;font-weight:700;color:#14141A">{{islApproved}} <span style="font-weight:400">EGP</span></span>
+                </span>
               </span>
             </label>
             <div class="acc-panel" id="isl-panel" role="region" aria-labelledby="isl-head">
@@ -683,9 +725,9 @@ html,body{background:#FFFFFF}
                   <h3 style="margin:12px 0 0;font-size:17px;line-height:1.5;font-weight:700;color:#14141A">مدة السداد والفائدة</h3>
       <!-- Period -->
       <div style="display:flex;flex-direction:column;gap:12px">
-        <label style="display:flex;flex-direction:column;gap:2px;padding:12px 16px;border-radius:14px;border:1px solid {{monthsBorder}};background:#FAFAFB">
-          <span style="font-size:13px;line-height:1.5;color:#5B5B66">مدة السداد (بالشهور)</span>
-          <input type="text" inputmode="numeric" maxlength="3" value="{{months}}" placeholder="أدخل عدد الشهور" onChange="{{setMonths}}" style="width:100%;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;font-size:16px;line-height:1.5;font-weight:700;color:#14141A;outline:none;text-align:start">
+        <label style="display:flex;flex-direction:column;gap:0;padding:7px 14px;border-radius:12px;border:1px solid {{monthsBorder}};background:#FAFAFB">
+          <span style="font-size:12px;line-height:1.5;color:#5B5B66">مدة السداد (بالشهور)</span>
+          <input type="text" inputmode="numeric" maxlength="3" value="{{months}}" placeholder="أدخل عدد الشهور" onChange="{{setMonths}}" style="width:100%;min-width:0;border:0;background:transparent;padding:0;font-family:inherit;font-size:16px;line-height:1.35;font-weight:700;color:#14141A;outline:none;text-align:start">
         </label>
         <div style="padding:0 4px">
           <div style="position:relative;height:28px">
@@ -710,14 +752,14 @@ html,body{background:#FFFFFF}
                     <sc-for list="{{islRows}}" as="r" hint-placeholder-count="7">
                       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 0;border-top:1px solid #ECECF0">
                         <span style="font-size:13.5px;line-height:1.5;color:#5B5B66">{{r.label}}</span>
-                        <span style="font-size:14.5px;line-height:1.5;font-weight:700;color:#14141A;text-align:start">{{r.value}}</span>
+                        <span style="font-size:14.5px;line-height:1.5;font-weight:700;color:#14141A;text-align:start">{{r.value}}<sc-if value="{{r.cur}}" hint-placeholder-val="{{ false }}"> <span style="font-weight:400">EGP</span></sc-if></span>
                       </div>
                     </sc-for>
                   </div>
 
-                  <div style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#F8E7E9">
-                    <svg aria-hidden="true" style="flex:none;margin-top:2px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
-                    <p style="margin:0;flex:1;font-size:12.5px;line-height:1.7;color:#3A1A20">{{islNote}}</p>
+                  <div style="display:flex;gap:12px;padding:14px 16px;border-radius:16px;background:#E3EEFB">
+                    <svg aria-hidden="true" style="flex:none;margin-top:2px" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#1D4F91" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+                    <p style="margin:0;flex:1;font-size:12.5px;line-height:1.7;color:#0F2A4D">{{islNote}}</p>
                   </div>
 
                   <button type="button" style="border:0;font-family:inherit;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;background:{{accent}};color:#FFFFFF;font-size:17px;font-weight:700">اطلب تمويلاً عقارياً</button>
@@ -1009,10 +1051,43 @@ class Component extends DCLogic {
     };
     requestAnimationFrame(start);
   }
+  revealField(el) {
+    const run = () => {
+      if (!el.isConnected) return;
+      const vv = window.visualViewport;
+      const viewTop = vv ? vv.offsetTop : 0;
+      const viewBottom = vv ? vv.offsetTop + vv.height : window.innerHeight;
+      let sc = el.parentElement;
+      while (sc && sc !== document.body && !/(auto|scroll)/.test(getComputedStyle(sc).overflowY)) sc = sc.parentElement;
+      const target = !sc || sc === document.body ? (document.scrollingElement || document.documentElement) : sc;
+      const box = el.closest('div') || el;
+      const r = box.getBoundingClientRect();
+      let d = 0;
+      if (r.bottom > viewBottom - 24) d = r.bottom - (viewBottom - 24);
+      else if (r.top < viewTop + 72) d = r.top - (viewTop + 72);
+      if (Math.abs(d) < 2) return;
+      try { target.scrollBy({ top: d, behavior: 'smooth' }); } catch (e) { target.scrollTop += d; }
+    };
+    [60, 320, 650].forEach((t) => setTimeout(run, t));
+    const vv = window.visualViewport;
+    if (vv) {
+      const once = () => { vv.removeEventListener('resize', once); setTimeout(run, 30); };
+      vv.addEventListener('resize', once);
+      setTimeout(() => vv.removeEventListener('resize', once), 1500);
+    }
+  }
   editField(key, st, base) {
     if (st.editField && st.editField !== key) { if (!this.saveField(st)) return; }
+    const proxy = document.getElementById('kb-proxy');
+    if (proxy) { try { proxy.focus({ preventScroll: true }); } catch (e) { proxy.focus(); } }
     this.setState(st.price ? { editField: key } : { editField: key, price: base.price, down: base.down });
-    requestAnimationFrame(() => { const el = document.getElementById(key === 'price' ? 'result-price' : 'result-down'); if (el) { el.focus(); if (el.select) el.select(); } });
+    const id = key === 'price' ? 'result-price' : 'result-down';
+    const focusReal = (tries) => {
+      const el = document.getElementById(id);
+      if (el) { try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); } if (el.select) el.select(); this.revealField(el); }
+      else if (tries > 0) requestAnimationFrame(() => focusReal(tries - 1));
+    };
+    requestAnimationFrame(() => focusReal(10));
   }
   saveField(st) {
     const n = (v) => Number(String(v ?? '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9]/g, '')) || 0;
@@ -1023,6 +1098,26 @@ class Component extends DCLogic {
     this.setState(ok ? { price: p, down: d, editField: null } : { price: p, down: d });
     return ok;
   }
+  shareSave() {
+    try {
+      const st = this.state || {};
+      const o = {};
+      ['type', 'owner', 'status', 'inc', 'price', 'down', 'income', 'age', 'months', 'rate', 'exp', 'reached'].forEach((k) => { if (st[k] !== undefined && st[k] !== null) o[k] = st[k]; });
+      o.t = Date.now();
+      window.sessionStorage.setItem('hf-share', JSON.stringify(o));
+    } catch (e) {}
+  }
+  componentDidMount() {
+    try {
+      const raw = window.sessionStorage.getItem('hf-share');
+      if (!raw) return;
+      window.sessionStorage.removeItem('hf-share');
+      const o = JSON.parse(raw);
+      if (!o || Date.now() - (o.t || 0) > 30 * 60 * 1000) return;
+      delete o.t;
+      this.setState(Object.assign(o, { screen: 'calc', step: o.reached ? 'result' : 'details', open: null }));
+    } catch (e) {}
+  }
   renderVals() {
     const accent = this.props.accent ?? '#9B2B38';
     const slow = Number(this.props.slow ?? 1) || 1;
@@ -1032,8 +1127,10 @@ class Component extends DCLogic {
     const threshold = Number(this.props.incomeThreshold ?? 8000);
     const highPct = Number(this.props.highPct ?? 80);
     const lowPct = Number(this.props.lowPct ?? 70);
+    const dbrPct = Number(this.props.dbrPct ?? 40);
+    const usdRate = Number(this.props.usdRate ?? 50);
     const st = this.state;
-    const screen = st.screen ?? 'home';
+    const screen = st.screen ?? (typeof location !== 'undefined' && location.hash === '#calc' ? 'calc' : 'home');
     const go = (s) => () => this.setState({ screen: s, open: null });
 
     const digitsOf = (v) => String(v ?? '').replace(/[٠-٩]/g, (c) => '٠١٢٣٤٥٦٧٨٩'.indexOf(c)).replace(/[^0-9]/g, '');
@@ -1087,10 +1184,18 @@ class Component extends DCLogic {
     const down = st.price || st.lastPrice ? num(st.down) : 500000;
     const rIncome = incomeNum || 100000;
     const requested = Math.max(price - down, 0);
-    const pct = rIncome > threshold ? highPct : lowPct;
-    const cap = Math.round((price * pct) / 100);
+    const pct = st.inc === 'abroad' ? (rIncome >= threshold ? highPct : lowPct) : highPct;
+    const ltvCap = Math.round((price * pct) / 100);
+    const incomeEgp = st.inc === 'abroad' ? rIncome * usdRate : rIncome;
+    const selRate = st.inc === 'payroll' ? Math.max(fixedRate, variableRate, islamicRate) : Math.max(fixedRate, variableRate);
+    const rr = selRate / 1200;
+    const maxInst = (incomeEgp * dbrPct) / 100;
+    const incomeCap = Math.round(rr > 0 ? maxInst * (1 - Math.pow(1 + rr, -n)) / rr : maxInst * n);
+    const abroad = st.inc === 'abroad';
+    const cap = abroad ? Math.min(ltvCap, incomeCap) : ltvCap;
     const full = requested <= cap;
     const approved = full ? requested : cap;
+    const byIncome = abroad && !full && incomeCap < ltvCap;
     const f = (v) => Math.round(v).toLocaleString('en-US');
     const yw = (y) => (y === 1 ? 'سنة' : y === 2 ? 'سنتان' : y <= 10 ? y + ' سنوات' : y + ' سنة');
     const mw = (m) => (m === 1 ? 'شهر' : m === 2 ? 'شهران' : m <= 10 ? m + ' شهور' : m + ' شهر');
@@ -1099,7 +1204,9 @@ class Component extends DCLogic {
     const hints = { fixed: 'القسط الشهري ثابت طوال مدة التمويل.', variable: 'قد يتغير القسط الشهري خلال مدة التمويل.' };
     const note = full
       ? 'التمويل المتاح يغطي كامل المبلغ المطلوب.'
-      : 'التمويل المتاح يغطي ' + pct + '% من قيمة العقار حسب دخلك، أي أنك تحتاج دفعة مقدمة لا تقل عن ' + f(price - approved) + ' ج.م.';
+      : byIncome
+        ? 'التمويل المتاح محدود بقسط شهري لا يزيد عن ' + dbrPct + '% من دخلك، أي أنك تحتاج دفعة مقدمة لا تقل عن ' + f(price - approved) + ' EGP.'
+        : 'التمويل المتاح يغطي ' + pct + '% من قيمة العقار حسب دخلك، أي أنك تحتاج دفعة مقدمة لا تقل عن ' + f(price - approved) + ' EGP.';
 
     const card = (p, isl) => {
       const variable = isl ? true : rateSel === 'variable';
@@ -1114,15 +1221,15 @@ class Component extends DCLogic {
         [p + 'Aria']: open ? 'true' : 'false',
         [p + 'Pick']: (e) => { const close = exp === p; if (close && e && e.target) e.target.checked = false; this.setState({ exp: close ? null : p }); if (!close) this.follow('card-' + p); },
         [p + 'Summary']: isl ? 'فائدة متغيرة فقط، بدون خيار الثابتة' : 'تختار بين الفائدة الثابتة والمتغيرة',
-        [p + 'Approved']: f(approved) + ' ج.م',
-        [p + 'Installment']: f(installment) + ' ج.م',
+        [p + 'Approved']: f(approved),
+        [p + 'Installment']: f(installment),
         [p + 'Note']: note,
         [p + 'Rows']: [
-          { label: 'المبلغ المطلوب', value: f(requested) + ' ج.م' },
+          { label: 'المبلغ المطلوب', value: f(requested), cur: true },
           { label: 'مدة التمويل', value: n + ' شهر' + (n >= 12 ? ' (' + yrs(n) + ')' : '') },
           { label: 'نوع الفائدة', value: (variable ? 'متغيرة ' : 'ثابتة ') + rate + '%' },
-          { label: 'إجمالي الفوائد', value: f(interest) + ' ج.م' },
-          { label: 'إجمالي المبلغ المسدد', value: f(total) + ' ج.م' }
+          { label: 'إجمالي الفوائد', value: f(interest), cur: true },
+          { label: 'إجمالي المبلغ المسدد', value: f(total), cur: true }
         ]
       };
     };
@@ -1133,6 +1240,7 @@ class Component extends DCLogic {
         isHome: screen === 'home',
         isCalc: screen === 'calc',
         goHome: go('home'),
+        shareGo: () => this.shareSave(),
         goCalc: go('calc'),
         startFlow: () => {
           document.querySelectorAll('input[name="fin-type"]').forEach((i) => { i.checked = false; });
@@ -1149,6 +1257,8 @@ class Component extends DCLogic {
         heroApproved: f(approved),
         priceShown: f(price),
         downShown: f(down),
+        showMore: full && (abroad ? incomeCap : ltvCap) > requested,
+        capShown: f(abroad ? incomeCap : ltvCap),
         priceView: st.editField !== 'price',
         priceEditing: st.editField === 'price',
         downView: st.editField !== 'down',
@@ -1179,12 +1289,15 @@ class Component extends DCLogic {
         slow,
         showIsl: twoOptions,
         showPick: false,
+        showTitle: !twoOptions,
+        convHeadPad: twoOptions ? '0 16px' : '14px 16px',
+        ratePad: twoOptions ? '8px 16px 14px' : '0 16px 14px',
         headCursor: 'default',
         showConvCard: exp !== 'isl',
         showIslCard: twoOptions && exp === 'isl',
         progTabs: [
-          ['conv', 'تمويل نمطي', 'تختار بين فائدة ثابتة أو متغيرة', [{ label: 'ثابتة' }, { label: 'متغيرة' }]],
-          ['isl', 'تمويل إسلامي', 'فائدة متغيرة فقط', [{ label: 'متغيرة' }]]
+          ['conv', 'تمويل نمطي', '', [{ label: 'ثابتة' }, { label: 'متغيرة' }]],
+          ['isl', 'تمويل إسلامي', '', [{ label: 'متغيرة' }]]
         ].map(([id, label, note, rates]) => {
           const on = exp === id;
           return {
@@ -1205,7 +1318,7 @@ class Component extends DCLogic {
         detailsCursor: reached ? 'pointer' : 'default',
         nextLabel: reached ? 'حفظ التغييرات' : 'التالي',
         toggleDetails: () => { if (!reached) return; this.setState({ step: step === 'details' ? (reached ? 'result' : null) : 'details', open: null }); if (step !== 'details') this.follow('acc-details'); },
-        detailsSummary: reached ? 'عقار بقيمة ' + f(price) + ' ج.م · دخل شهري ' + (st.inc === 'abroad' ? '$' : '') + f(rIncome) : '',
+        detailsSummary: reached ? 'عقار بقيمة ' + f(price) + ' EGP · دخل شهري ' + (st.inc === 'abroad' ? '$' : '') + f(rIncome) : '',
         goNext: () => {
           this.setState({ open: null });
           this.glide('acc-details', () => {
@@ -1221,8 +1334,8 @@ class Component extends DCLogic {
         toggleResult: () => { if (!reached) return; this.setState({ step: step === 'result' ? null : 'result', open: null }); if (step !== 'result') this.follow('acc-result'); },
         // demo data: tap the screen title to fill everything
         fillDemo: () => this.setState({
-          type: 'resale-gov', owner: 'nuca', price: '2,000,000', down: '400,000',
-          inc: 'abroad', income: '5,000', age: '35', status: 'married',
+          type: 'resale-gov', owner: 'nuca', price: '2,000,000', down: '600,000',
+          inc: 'payroll', income: '50,000', age: '35', status: 'married',
           open: null, step: 'details'
         }),
 
@@ -1237,6 +1350,7 @@ class Component extends DCLogic {
         yearsText: yrs(n),
 
         // conventional: user picks fixed / variable
+        rateThumb: rateSel === 'variable' ? 'translateX(calc(-100% - 4px))' : 'translateX(0)',
         convRateTabs: rateOptsRaw.map((o, j) => {
           const on = o.id === rateSel;
           return {
