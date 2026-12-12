@@ -26,7 +26,8 @@ input[type=range].hf::-moz-range-thumb{box-sizing:border-box;width:22px;height:2
 .hscroll::-webkit-scrollbar{display:none}
 html,body{background:#FFFFFF}
 .proto-root{height:100vh;height:100dvh}
-.pscroll{scrollbar-width:none}
+.pscroll{scrollbar-width:none;overscroll-behavior-y:contain}
+@keyframes ptrspin{to{transform:rotate(360deg)}}
 .pscroll::-webkit-scrollbar{display:none}
 
 /* ===== Motion tokens (tweak here; --k comes from the "slow" Tweak: 1, 2, 4) ===== */
@@ -98,6 +99,9 @@ html,body{background:#FFFFFF}
 <body>
 <template id="dc-template">
 <div class="proto-root" dir="rtl" lang="ar" style="position:relative;width:100%;max-width:520px;margin:0 auto;overflow:hidden;background:#FFFFFF">
+<div id="ptr" aria-hidden="true" style="position:absolute;top:0;left:50%;z-index:30;width:40px;height:40px;margin-left:-20px;border-radius:50%;background:#FFFFFF;box-shadow:0 4px 14px rgba(20,20,26,0.16);display:flex;align-items:center;justify-content:center;transform:translateY(-56px);opacity:0;pointer-events:none">
+  <svg id="ptr-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"></path><path d="M21 3v6h-6"></path></svg>
+</div>
 
 <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
 <div class="pscroll" style="position:relative;width:100%;height:100%;overflow-x:hidden;overflow-y:auto">
@@ -886,7 +890,61 @@ class Component extends DCLogic {
       window.sessionStorage.setItem('hf-share', JSON.stringify(o));
     } catch (e) {}
   }
+  setupPull() {
+    if (this._pull) return;
+    this._pull = true;
+    let startY = null, dist = 0, sc = null, busy = false;
+    const setP = (d, anim) => {
+      const p = document.getElementById('ptr');
+      if (!p) return;
+      p.style.transition = anim ? 'transform 280ms cubic-bezier(0.22,1,0.36,1), opacity 220ms ease' : 'none';
+      p.style.transform = 'translateY(' + (Math.min(d, 110) - 56) + 'px)';
+      p.style.opacity = String(Math.min(1, d / 50));
+      const i = document.getElementById('ptr-icon');
+      if (i && !busy) i.style.transform = 'rotate(' + Math.round(d * 3) + 'deg)';
+    };
+    document.addEventListener('touchstart', (e) => {
+      if (busy) return;
+      const t = e.target && e.target.closest ? e.target.closest('.pscroll') : null;
+      if (!t || t.scrollTop > 0 || e.touches.length !== 1) { startY = null; return; }
+      sc = t; startY = e.touches[0].clientY; dist = 0;
+    }, { passive: true });
+    document.addEventListener('touchmove', (e) => {
+      if (startY == null || busy) return;
+      if (sc.scrollTop > 0) { startY = null; setP(0, true); return; }
+      dist = Math.max(0, (e.touches[0].clientY - startY) * 0.55);
+      setP(dist, false);
+    }, { passive: true });
+    const end = () => {
+      if (startY == null || busy) return;
+      startY = null;
+      if (dist < 70) { setP(0, true); return; }
+      busy = true;
+      setP(72, true);
+      const i = document.getElementById('ptr-icon');
+      if (i) i.style.animation = 'ptrspin 700ms linear infinite';
+      setTimeout(() => {
+        this.resetPage();
+        if (sc) sc.scrollTop = 0;
+        if (i) { i.style.animation = ''; i.style.transform = ''; }
+        busy = false;
+        setP(0, true);
+      }, 650);
+    };
+    document.addEventListener('touchend', end, { passive: true });
+    document.addEventListener('touchcancel', end, { passive: true });
+  }
+  resetPage() {
+    try { window.sessionStorage.removeItem('hf-share'); } catch (e) {}
+    document.querySelectorAll('input[name="fin-type"]').forEach((i) => { i.checked = false; });
+    const st = this.state || {};
+    const blank = {};
+    Object.keys(st).forEach((k) => { blank[k] = undefined; });
+    blank.screen = st.screen;
+    this.setState(blank);
+  }
   componentDidMount() {
+    this.setupPull();
     try {
       const raw = window.sessionStorage.getItem('hf-share');
       if (!raw) return;
