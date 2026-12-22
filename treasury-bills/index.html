@@ -264,7 +264,7 @@ let PROTO=null;function placeProto(s){const pr=PROTO||(PROTO=document.querySelec
 function totals(){let acc=0,hold=0;for(const k in S.accs){acc+=avail(k);hold+=S.accs[k].hold}let tb=0;for(const b of S.bills){const st=stateOf(b);if(st==='active')tb+=b.face}return {acc,hold,tb,total:acc+hold+tb}}
 function home(){
   return `<div class="hm"><img src="${IMG.top}" alt="" class="hm-top"><div class="hm-mid"><img src="${IMG.mid}" alt="Home: Hi Amr, Total portfolio EGP 500,000, Accounts, Investment" style="display:block;width:100%">
-  <button class="tbcard" data-act="tbills" aria-label="Treasury Bills. Invest and track your bills in one place. Open"><span class="tbt"><b>Treasury Bills</b><span>Invest and track your bills<br>in one place</span><i class="tbcta">Open</i></span><span class="tbglow"></span><span class="tbshadow"></span><img src="${IMG.ill}" alt=""></button>
+  <button class="tbcard" data-act="tbills" aria-label="Treasury Bills. Invest and track your bills in one place. Explore"><span class="tbt"><b>Treasury Bills</b><span>Invest and track your bills<br>in one place</span><i class="tbcta">Explore</i></span><span class="tbglow"></span><span class="tbshadow"></span><img src="${IMG.ill}" alt=""></button>
   <img src="${IMG.midB}" alt="Life style: Check your Spendings, Check your Rewards" style="display:block;width:100%"><div style="height:12px"></div></div><img src="${IMG.nav}" alt="" class="hm-nav"></div>`}
 function onboard(){return `${bar('Treasury Bills',{info:true})}<div class="body" style="background:#fff;border-radius:20px 20px 0 0;margin-top:40px;padding-top:20px">
   <h2>Treasury Bills<br>Primary Market</h2><p class="mute" style="font-size:14px;margin:0 0 18px">Buy Treasury Bills from the primary market and earn returns at maturity, with terms to suit your goals.</p>
@@ -325,7 +325,7 @@ function review(){const c=calc(),a=S.accs[S.acc],av=avail(S.acc),short=c.total>a
   <h3>Deduct amount from</h3>
   <div class="card acc"><div class="top"><span>${a.name}</span><button class="chg" data-act="accs">Change</button></div><div class="small">Account number: ${a.no}</div>
    <div>EGP <span class="big">${money2(av)}</span></div>
-   ${short?'':`<div class="balaft"><span>Balance after</span> <span>EGP</span> <b>${money2(av-c.total)}</b></div>`}
+   ${short?'':`<div class="balaft"><span>Balance after</span> <span>EGP</span> <b>${money2(av-c.face)}</b></div>`}
    ${short?`<div class="err-line">Not enough balance for ${money2(c.total)} EGP. Pick another account or lower the face value.</div>`:''}</div>
   </div><div class="foot">${note('Face value amount will be placed on hold until execution date.')}<button class="btn" data-act="submit" ${short?'disabled':''}>Submit request</button></div>`}
 const SLBL={pending:'In progress',processing:'In progress',active:'Purchased',matured:'Matured',rejected:'Rejected',cancelled:'Cancelled'};
@@ -353,7 +353,7 @@ function detail(){const b=S.bills.find(x=>x.id===S.sel),st=stateOf(b),a=S.accs[b
   rows.push(['Deducted from',`${a.name} ${a.no}`],['Reference',b.ref||`TB-${b.sub.getFullYear()}-${String(4800+b.id).padStart(6,'0')}`]);
   return `${bar('Request details')}<div class="body">
   <div style="text-align:center;margin-top:4px"><span class="small">EGP</span> <span style="font-size:26px;font-weight:700">${money(b.face)}</span><div class="small">Face value · Primary market · ${b.days} days</div></div>
-  <div class="steps">${dots.map(d=>`<div><div class="dot${d.on?' on':''}">${d.on?ICO.check:''}</div><b style="font-weight:600">${d.l}</b><div class="small">${d.s}</div></div>`).join('')}</div>
+  ${stop?`<div style="text-align:center;margin:14px 0 18px"><span class="st" style="font-size:12px;padding:3px 10px">${st==='rejected'?'Rejected':'Cancelled'} on ${dNum(b.at)}</span></div>`:`<div class="steps">${dots.map(d=>`<div><div class="dot${d.on?' on':''}">${d.on?ICO.check:''}</div><b style="font-weight:600">${d.l}</b><div class="small">${d.s}</div></div>`).join('')}</div>`}
   <b style="font-size:13px">Request details</b>
   <div class="card rows" style="margin-top:8px;font-size:13px">${rows.map(([k,v])=>`<div class="row" style="font-size:13px"><span class="mute">${k}</span><b>${v}</b></div>`).join('')}</div>
   <p style="font-size:12.5px;margin:12px 2px 0">Fees applied <button data-act="fees" style="font-weight:600;text-decoration:underline;font-size:12.5px">Know more</button></p>
@@ -416,6 +416,17 @@ document.getElementById('sbimg').src=IMG.top;syncNow();render();
   else{ptr.style.transform='translateY(-48px)';ptr.style.opacity=0}});}
 
 setInterval(()=>{if(!nowOverride){syncNow()}},30000);
+(function(){const phone=document.getElementById('phone');let x0=null,y0=0,dx=0,locked=false,on=false;
+phone.addEventListener('touchstart',e=>{const t=e.touches[0];const r=phone.getBoundingClientRect();
+ if(stack.length<2||sw.classList.contains('show')||t.clientX-r.left>28){x0=null;return}x0=t.clientX;y0=t.clientY;dx=0;locked=false;on=false},{passive:true});
+phone.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+ if(!locked){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;locked=true;on=dx>0&&Math.abs(dx)>Math.abs(dy);if(!on){x0=null;return}scr.style.transition='none'}
+ if(on){e.preventDefault();scr.style.transform=`translateX(${Math.max(0,dx)}px)`;scr.style.boxShadow='-8px 0 24px rgba(0,0,0,.12)'}},{passive:false});
+phone.addEventListener('touchend',()=>{if(x0==null||!on){x0=null;return}x0=null;const w=phone.clientWidth;
+ if(dx>w*0.3){scr.style.transition='transform .22s ease-out';scr.style.transform=`translateX(${w}px)`;setTimeout(()=>{scr.style.transition='';scr.style.transform='';scr.style.boxShadow='';navDir='fade';if(stack.length>1)stack.pop();render()},220)}
+ else{scr.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';scr.style.transform='';setTimeout(()=>{scr.style.transition='';scr.style.boxShadow=''},260)}});
+})();
+
 }
 </script>
 </body>
