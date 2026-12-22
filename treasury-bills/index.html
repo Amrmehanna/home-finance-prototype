@@ -165,12 +165,26 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .btn.red{background:#c0323f}
 .toast{position:absolute;left:16px;right:16px;bottom:96px;background:#1a1a1a;color:#fff;border-radius:8px;padding:10px 14px;font-size:13px;z-index:6;opacity:0;transform:translateY(10px);pointer-events:none;transition:opacity 0.35s,transform 0.35s cubic-bezier(.2,.8,.2,1)}
 .toast.show{opacity:1;transform:none}
-</style>
+
+#bbody{padding:28px 20px 16px}
+#bbody h2{font-size:28px;line-height:35px;margin:0 0 16px}
+#bbody h3{font-size:16px;line-height:24px;font-weight:700}
+#bbody #fvl{margin:0 0 12px!important}
+#bbody .fld{height:56px;padding:8px 16px;box-sizing:border-box}
+#bbody .fld label{font-size:12px;font-weight:600;line-height:16px;color:#555}
+#bbody .fld .in{font-size:14px}#bbody .fld input{font-size:14px;font-weight:700;padding:0;height:20px}
+#bbody .hint{font-size:12px;font-weight:600;line-height:16px;margin-top:4px}
+#bbody #matSec h3{margin:24px 0 12px!important}
+#bbody .mats{gap:11px}
+#bbody .mat{height:83px;border-radius:14px;padding:0;display:grid;align-content:center;gap:0}
+#bbody .mat b{font-size:20px;line-height:30px;font-weight:700}#bbody .mat span{font-size:12px;line-height:18px;font-weight:500}
+#bbody #dateSec p{line-height:24px}#bbody #dateSec b{font-weight:600}#bbody #dateSec p:first-child{margin:12px 0 8px!important}
+.balaft{border-top:1px solid #e6e6e6;margin-top:10px;padding-top:10px;font-size:12px;color:#555;display:flex;gap:4px;align-items:baseline}.balaft b{font-size:15px;font-weight:700;color:#1a1a1a}</style>
 </head>
 <body>
 <div class="proto" aria-label="Prototype controls">
   <b>Prototype</b>
-  <div class="seg" role="group" aria-label="User"><button id="uNew" aria-pressed="false">New user</button><button id="uOld" aria-pressed="true">Has bills</button></div>
+  <div class="seg" role="group" aria-label="User"><button id="uNew" aria-pressed="true">New user</button><button id="uOld" aria-pressed="false">Has bills</button></div>
 </div>
 <div class="stage"><div class="phone" id="phone">
   <img id="sbimg" alt="" style="display:block;width:100%;flex:none">
@@ -223,7 +237,7 @@ function seed(old){
   }
   stack=['home'];
 }
-seed(true);
+seed(false);
 // derived status of a live request
 function stateOf(b){const n=NOW();
   if(b.status==='cancelled'||b.status==='rejected')return b.status;
@@ -311,6 +325,7 @@ function review(){const c=calc(),a=S.accs[S.acc],av=avail(S.acc),short=c.total>a
   <h3>Deduct amount from</h3>
   <div class="card acc"><div class="top"><span>${a.name}</span><button class="chg" data-act="accs">Change</button></div><div class="small">Account number: ${a.no}</div>
    <div>EGP <span class="big">${money2(av)}</span></div>
+   ${short?'':`<div class="balaft"><span>Balance after</span> <span>EGP</span> <b>${money2(av-c.total)}</b></div>`}
    ${short?`<div class="err-line">Not enough balance for ${money2(c.total)} EGP. Pick another account or lower the face value.</div>`:''}</div>
   </div><div class="foot">${note('Face value amount will be placed on hold until execution date.')}<button class="btn" data-act="submit" ${short?'disabled':''}>Submit request</button></div>`}
 const SLBL={pending:'In progress',processing:'In progress',active:'Purchased',matured:'Matured',rejected:'Rejected',cancelled:'Cancelled'};
@@ -341,6 +356,7 @@ function detail(){const b=S.bills.find(x=>x.id===S.sel),st=stateOf(b),a=S.accs[b
   <div class="steps">${dots.map(d=>`<div><div class="dot${d.on?' on':''}">${d.on?ICO.check:''}</div><b style="font-weight:600">${d.l}</b><div class="small">${d.s}</div></div>`).join('')}</div>
   <b style="font-size:13px">Request details</b>
   <div class="card rows" style="margin-top:8px;font-size:13px">${rows.map(([k,v])=>`<div class="row" style="font-size:13px"><span class="mute">${k}</span><b>${v}</b></div>`).join('')}</div>
+  <p style="font-size:12.5px;margin:12px 2px 0">Fees applied <button data-act="fees" style="font-weight:600;text-decoration:underline;font-size:12.5px">Know more</button></p>
   ${st==='rejected'?`<p class="small" style="margin-top:12px">The held amount (${money2(total)} EGP) is back in your account.</p>`:''}
   </div>${can?`<div class="foot"><div class="small" style="display:flex;gap:6px;align-items:center">${ICO.clock.replace('<svg','<svg width="14" height="14"')}You can cancel this request until ${dShort(b.cut).replace(/^(\w+) /,'$1 ')}, 02:00 PM.</div><button class="btn out" data-act="cancelAsk">Cancel request</button></div>`:st==='processing'?`<div class="foot">${note('The cut-off has passed, so this request can’t be cancelled anymore.')}</div>`:''}`}
 // ---------- sheets ----------
