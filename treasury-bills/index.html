@@ -356,7 +356,7 @@ function detail(){const b=S.bills.find(x=>x.id===S.sel),st=stateOf(b),a=S.accs[b
   ${stop?`<div style="text-align:center;margin:14px 0 18px"><span class="st" style="font-size:12px;padding:3px 10px">${st==='rejected'?'Rejected':'Cancelled'} on ${dNum(b.at)}</span></div>`:`<div class="steps">${dots.map(d=>`<div><div class="dot${d.on?' on':''}">${d.on?ICO.check:''}</div><b style="font-weight:600">${d.l}</b><div class="small">${d.s}</div></div>`).join('')}</div>`}
   <b style="font-size:13px">Request details</b>
   <div class="card rows" style="margin-top:8px;font-size:13px">${rows.map(([k,v])=>`<div class="row" style="font-size:13px"><span class="mute">${k}</span><b>${v}</b></div>`).join('')}</div>
-  <p style="font-size:12.5px;margin:12px 2px 0">Fees applied <button data-act="fees" style="font-weight:600;text-decoration:underline;font-size:12.5px">Know more</button></p>
+  ${stop?'':`<p style="font-size:12.5px;margin:12px 2px 0">Fees applied <button data-act="fees" style="font-weight:600;text-decoration:underline;font-size:12.5px">Know more</button></p>`}
   ${st==='rejected'?`<p class="small" style="margin-top:12px">The held amount (${money2(b.face)} EGP) is back in your account.</p>`:''}
   </div>${can?`<div class="foot"><div class="small" style="display:flex;gap:6px;align-items:center">${ICO.clock.replace('<svg','<svg width="14" height="14"')}You can cancel this request until ${dShort(b.cut).replace(/^(\w+) /,'$1 ')}, 02:00 PM.</div><button class="btn out" data-act="cancelAsk">Cancel request</button></div>`:st==='processing'?`<div class="foot">${note('The cut-off has passed, so this request can’t be cancelled anymore.')}</div>`:''}`}
 // ---------- sheets ----------
@@ -392,7 +392,7 @@ document.getElementById('phone').addEventListener('click',e=>{const b=e.target.c
   else if(a==='pick'){S.acc=arg;closeSheet();setTimeout(()=>render(),320)}
   else if(a==='close')closeSheet();
   else if(a==='submit'){const c=calc();if(c.total>avail(S.acc))return;const id=Math.max(0,...S.bills.map(b=>b.id))+1;
-    S.bills.push({id,ref:`TB-${NOW().getFullYear()}-${String(4802+id).padStart(6,'0')}`,face:c.face,days:S.days,status:'pending',sub:NOW(),cut:c.cut,exec:c.ex,fee:c.fee,total:c.total,acc:S.acc});S.accs[S.acc].hold+=c.face;S.lastId=id;
+    S.bills.push({id,ref:`TB-${NOW().getFullYear()}-${String(4802+id).padStart(6,'0')}`,face:c.face,days:S.days,status:'pending',sub:NOW(),cut:c.cut,exec:c.ex,fee:c.fee,total:c.total,acc:S.acc});S.accs[S.acc].hold+=c.face;S.lastId=id;if(!S.old&&!S.ex){S.ex=true;S.bills.push({id:-1,face:100000,days:364,status:'cancelled',sub:new Date(2026,10,30),at:new Date(2026,11,1),acc:'sav',ref:'TB-2026-004790'},{id:-2,face:75000,days:182,status:'done',exec:new Date(2026,9,6),sub:new Date(2026,9,1),acc:'sav',ref:'TB-2026-004771'},{id:-3,face:50000,days:91,status:'rejected',sub:new Date(2026,11,7),at:new Date(2026,11,10),acc:'sav',ref:'TB-2026-004795'})}
     openSheet(`<button class="ib x" data-act="done" aria-label="Close">${ICO.x}</button><div style="clear:both"></div><div class="tick">${ICO.check.replace('<svg','<svg width="34" height="34"')}</div><h3 style="text-align:center;font-size:18px;margin:0 0 6px">Request submitted successfully</h3><p class="mute" style="text-align:center;margin:0 0 18px">Execution is expected on <b style="color:#1a1a1a">${dLong(c.ex)}</b>.</p><button class="btn" data-act="done">Done</button>`)}
   else if(a==='done'){closeSheet();S.face='';S.filter='All';setTimeout(()=>{stack=['home','bills'];navDir='push';render()},300)}
   else if(a==='filter'){S.filter=arg;render()}
