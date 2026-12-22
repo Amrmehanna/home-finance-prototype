@@ -148,7 +148,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .fi svg{width:16px;height:16px}
 .tbcard{position:relative;display:block;width:calc(100% - 40px);margin:0 20px;height:auto;border-radius:16px;overflow:hidden;text-align:left;border:1px solid #ececec;background:linear-gradient(90deg,#fff 0%,#fcfbf9 55%,#f2ede7 100%);box-shadow:0 2px 8px rgba(0,0,0,.035)}
 .tbcard .tbt{position:relative;padding:20px 16px;display:grid;gap:4px;justify-items:start;z-index:2}.tbcard .tbcta{margin-top:8px;font-style:normal;font-size:13px;font-weight:600;color:#fff;background:#111;height:30px;line-height:30px;padding:0 14px;border-radius:15px}
-.tbcard b{font-size:19px;font-weight:700;color:#1c1d2b;line-height:1.1}.tbcard .tbt span{font-size:13px;color:#5c616f}
+.tbcard b{font-size:19px;font-weight:700;color:#1c1d2b;line-height:1.1}.tbcard .tbt span{font-size:13px;line-height:17px;color:#5c616f}
 .tbcard .tbglow{position:absolute;right:-20px;top:-22px;width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.95),rgba(255,255,255,0) 70%)}
 .tbcard .tbshadow{position:absolute;right:20px;bottom:4px;width:96px;height:12px;border-radius:50%;background:rgba(115,97,82,.12);filter:blur(7px)}
 .tbcard img{position:absolute;right:16px;top:50%;margin-top:-44px;width:104px;height:88px;object-fit:contain;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
@@ -264,7 +264,7 @@ let PROTO=null;function placeProto(s){const pr=PROTO||(PROTO=document.querySelec
 function totals(){let acc=0,hold=0;for(const k in S.accs){acc+=avail(k);hold+=S.accs[k].hold}let tb=0;for(const b of S.bills){const st=stateOf(b);if(st==='active')tb+=b.face}return {acc,hold,tb,total:acc+hold+tb}}
 function home(){
   return `<div class="hm"><img src="${IMG.top}" alt="" class="hm-top"><div class="hm-mid"><img src="${IMG.mid}" alt="Home: Hi Amr, Total portfolio EGP 500,000, Accounts, Investment" style="display:block;width:100%">
-  <button class="tbcard" data-act="tbills" aria-label="Treasury Bills. Earn fixed returns backed by CBE. Explore now"><span class="tbt"><b>Treasury Bills</b><span>Earn fixed returns backed by CBE</span><i class="tbcta">Explore now</i></span><span class="tbglow"></span><span class="tbshadow"></span><img src="${IMG.ill}" alt=""></button>
+  <button class="tbcard" data-act="tbills" aria-label="Treasury Bills. Invest and track your bills in one place. Open"><span class="tbt"><b>Treasury Bills</b><span>Invest and track your bills<br>in one place</span><i class="tbcta">Open</i></span><span class="tbglow"></span><span class="tbshadow"></span><img src="${IMG.ill}" alt=""></button>
   <img src="${IMG.midB}" alt="Life style: Check your Spendings, Check your Rewards" style="display:block;width:100%"><div style="height:12px"></div></div><img src="${IMG.nav}" alt="" class="hm-nav"></div>`}
 function onboard(){return `${bar('Treasury Bills',{info:true})}<div class="body" style="background:#fff;border-radius:20px 20px 0 0;margin-top:40px;padding-top:20px">
   <h2>Treasury Bills<br>Primary Market</h2><p class="mute" style="font-size:14px;margin:0 0 18px">Buy Treasury Bills from the primary market and earn returns at maturity, with terms to suit your goals.</p>
