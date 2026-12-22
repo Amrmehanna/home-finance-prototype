@@ -101,17 +101,20 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .hot:focus-visible{outline:2px solid #1a1a1a}
 .kb{position:absolute;left:0;right:0;bottom:0;background:#d1d3d9;padding:6px 6px 30px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;z-index:4;transform:translateY(105%);visibility:hidden;transition:transform 0.39s cubic-bezier(.2,.8,.2,1),visibility 0s linear 0.42s}
 .kb.show{transform:none;visibility:visible;transition:transform 0.39s cubic-bezier(.2,.8,.2,1),visibility 0s}
-.kb button:active{background:#bcbec4;transform:scale(.97)}
-.kb button{transition:background .1s,transform .1s}
-.kb button{background:#fff;border-radius:6px;min-height:46px;font-size:22px;font-weight:500;box-shadow:0 1px 0 #898a8d}
-.kb .kbdone{grid-column:1/-1;background:#5f5f5f;color:#fff;font-size:15px;font-weight:600;min-height:40px;order:-1}
+.kb{background:rgba(226,228,234,.62);-webkit-backdrop-filter:blur(28px) saturate(180%);backdrop-filter:blur(28px) saturate(180%);border-top:1px solid rgba(255,255,255,.7);border-radius:28px 28px 0 0;box-shadow:0 -8px 30px rgba(0,0,0,.08);padding:10px 8px 30px;gap:7px}
+.kb button{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(255,255,255,.72));border-radius:14px;min-height:48px;font-size:25px;font-weight:400;color:#111;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.04),0 1px 2px rgba(0,0,0,.12);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;transition:background .12s,transform .12s}
+.kb button small{font-size:9.5px;font-weight:600;letter-spacing:1.6px;color:#333;margin-top:2px}
+.kb button:active{background:rgba(255,255,255,.45);transform:scale(.96)}
+.kb .kbfn{background:transparent;box-shadow:none;font-size:22px}
+.kb .kbfn:active{background:rgba(255,255,255,.5)}
+.kb .kbdone{grid-column:1/-1;order:-1;justify-self:end;width:auto;min-width:84px;min-height:38px;padding:0 18px;border-radius:19px;background:rgba(40,40,44,.82);color:#fff;font-size:15px;font-weight:600;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.18);margin-bottom:6px}
 .fld.focus{border:2px solid #555}
 .fld{cursor:text}
 .fi{width:22px;height:22px;display:grid;place-items:center;border-radius:11px;color:#555}.fi svg{width:15px;height:15px}
 @media (max-width:500px){html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{display:flex;flex-direction:column;height:100dvh}.stage{padding:0;flex:1;min-height:0}.phone{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:none}.home-ind{display:none}
  #sbimg,.hm-top{display:none!important}.phone{padding-top:env(safe-area-inset-top)}.foot{padding-bottom:max(16px,env(safe-area-inset-bottom))}.kb{padding-bottom:max(10px,env(safe-area-inset-bottom))}.sheet{padding-bottom:max(24px,env(safe-area-inset-bottom))}.hm-nav{padding-bottom:env(safe-area-inset-bottom);background:#fff}.proto{height:30px}}
 .body.kbpad{padding-bottom:300px}
-@media (max-height:760px){.kb{gap:5px;padding-top:5px}.kb button{min-height:38px;font-size:19px}.kb .kbdone{min-height:32px}.body.kbpad{padding-bottom:250px}h2{font-size:21px;margin:4px 0 10px}.mat{padding:10px 0 8px}.mat b{font-size:18px}.appbar{height:44px}}
+@media (max-height:760px){.kb{gap:5px;padding-top:5px}.kb button{min-height:40px;font-size:21px}.kb button small{font-size:8px}.kb .kbdone{min-height:32px}.body.kbpad{padding-bottom:250px}h2{font-size:21px;margin:4px 0 10px}.mat{padding:10px 0 8px}.mat b{font-size:18px}.appbar{height:44px}}
 .acard{display:grid;gap:4px;width:100%;text-align:left;background:#fff;border:1px solid #ececec;border-radius:14px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);font-size:14px}
 .acard .an{font-weight:600;color:#666}.acard .ab{font-size:16px}.acard .ab b{font-size:20px;font-weight:700}
 .acard.sel{border:1.5px solid #1a1a1a}.acard:disabled{opacity:.5;cursor:not-allowed}
@@ -282,7 +285,7 @@ function buy(){return `${bar('Primary Market')}<div class="body" id="bbody">
   <div class="mats" role="radiogroup" aria-label="Maturity period">${Object.keys(TERMS).map(d=>`<button class="mat" role="radio" aria-checked="false" aria-pressed="false" data-act="days:${d}"><b>${d}</b><span>Days</span></button>`).join('')}</div></div>
   <div id="dateSec" hidden><p style="font-size:14px;margin:14px 0 6px">Execution is expected on <b id="exD"></b>.</p><p style="font-size:14px;margin:0">Maturity date <b id="mtD"></b></p></div>
   </div><div class="foot" id="bfoot">${note('Interest rate is determined by the CBE auction average.')}<button class="btn" data-act="toReview" disabled>Continue</button></div>
-  <div class="kb" id="kb" aria-label="Number pad">${['1','2','3','4','5','6','7','8','9','000','0','del'].map(k=>`<button data-act="key:${k}" aria-label="${k==='del'?'Delete':k}">${k==='del'?'⌫':k}</button>`).join('')}<button class="kbdone" data-act="kbDone">Done</button></div>`}
+  <div class="kb" id="kb" aria-label="Number pad">${['1','2','3','4','5','6','7','8','9','000','0','del'].map(k=>{const L={2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'}[k]||'';const fn=k==='del'||k==='000';return `<button data-act="key:${k}" class="${fn?'kbfn':''}" aria-label="${k==='del'?'Delete':k}">${k==='del'?'<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linejoin="round"><path d="M8 2h15a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8l-6.5-8L8 2Z"/><path d="M12.5 6.5l7 7M19.5 6.5l-7 7" stroke-linecap="round"/></svg>':k}${L?`<small>${L}</small>`:''}</button>`}).join('')}<button class="kbdone" data-act="kbDone">Done</button></div>`}
 function updBuy(){const f=faceCheck(),inp=scr.querySelector('#face');if(!inp)return;
   if(document.activeElement!==inp||inp.value.replace(/\D/g,'')!==S.face)inp.value=S.face?money(+S.face):'';
   const se=f.err&&S.showErr;const hnt=scr.querySelector('#fhint');hnt.textContent=se?f.msg:'Minimum EGP 25,000 or a multiple of it.';hnt.classList.toggle('err',se);const fl=scr.querySelector('#ffld');if(se&&!fl.classList.contains('err')){fl.classList.add('err')}else if(!se)fl.classList.remove('err');
