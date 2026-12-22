@@ -336,9 +336,9 @@ function billLine(b){const st=stateOf(b);
   if(st==='rejected')return `${b.days} days  ·  Rejected ${dNum(b.at)}`;
   return `${b.days} days  ·  Cancelled ${dNum(b.at)}`}
 function bills(){const F={All:()=>true,Active:b=>['active','matured'].includes(stateOf(b)),'In progress':b=>['pending','processing'].includes(stateOf(b)),Cancelled:b=>['cancelled','rejected'].includes(stateOf(b))};
-  const list=S.bills.slice().sort((a,b)=>((stateOf(a)==='rejected')-(stateOf(b)==='rejected'))||b.id-a.id).filter(F[S.filter]);
+  const list=S.bills.slice().sort((a,b)=>((stateOf(a)==='rejected')-(stateOf(b)==='rejected'))||b.id-a.id).filter(S.bills.length>=2?F[S.filter]:F.All);
   return `${bar('Treasury Bills',{info:true})}<div class="body"><b>My Bills</b>
-  <div class="chips" style="margin:10px 0 12px">${Object.keys(F).map(f=>`<button class="chip" aria-pressed="${S.filter===f}" data-act="filter:${f}">${f}</button>`).join('')}</div>
+  ${S.bills.length>=2?`<div class="chips" style="margin:10px 0 12px">${Object.keys(F).map(f=>`<button class="chip" aria-pressed="${S.filter===f}" data-act="filter:${f}">${f}</button>`).join('')}</div>`:'<div style="height:10px"></div>'}
   <div style="display:grid;gap:10px">${list.map((b,i)=>{const st=stateOf(b);return `<button class="bill" style="--i:${i}" data-act="open:${b.id}"><span class="t"><span class="bf"><span>Face value:</span> <span>EGP</span> <b>${money(b.face)}</b></span><span class="st st-${st}">${SLBL[st]}</span></span><span class="bl">${billLine(b)}</span></button>`}).join('')||'<p class="small">Nothing here yet.</p>'}</div>
   </div><div class="foot">${note('Buy or sell orders from the branch won’t appear here.')}<button class="btn" data-act="go:buy">Buy</button></div>`}
 function detail(){const b=S.bills.find(x=>x.id===S.sel),st=stateOf(b),a=S.accs[b.acc];const fee=b.fee??feeFor(b.face),total=b.total??b.face+fee;
