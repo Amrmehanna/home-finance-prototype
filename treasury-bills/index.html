@@ -76,7 +76,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{border:1px solid #bbb;border-radius:16px;padding:4px 12px;font-size:12.5px;white-space:nowrap;background:#fff}
 .chip[aria-pressed=true]{border:2px solid var(--ink);font-weight:600}
-.bill{width:100%;text-align:left;background:#fff;border:1px solid #e6e6e6;border-radius:8px;padding:14px 16px;display:grid;gap:6px}.bill .bf{font-size:13px;color:#6b6b6b}.bill .bf b{font-size:17px;font-weight:600;color:#1a1a1a;margin-left:2px}.bill .bl{font-size:12px;color:#5c5c5c}.bill .st{font-size:11.5px;font-weight:500;border:1px solid #bbb;border-radius:4px;padding:1px 7px;background:#fff;color:#444}.bill .st-pending,.bill .st-processing{border-color:#1a1a1a;color:#1a1a1a;font-weight:600}
+.bill{width:100%;text-align:left;background:#fff;border:1px solid #e6e6e6;border-radius:8px;padding:16px;display:grid;gap:6px}.bill .bf{font-size:13px;color:#6b6b6b}.bill .bf b{font-size:17px;font-weight:600;color:#1a1a1a;margin-left:2px}.bill .bl{font-size:12px;color:#5c5c5c}.bill .st{font-size:11.5px;font-weight:500;border:1px solid #bbb;border-radius:4px;padding:1px 7px;background:#fff;color:#444}.bill .st-pending,.bill .st-processing{border-color:#1a1a1a;color:#1a1a1a;font-weight:600}
 .bill .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .st{font-size:11px;border:1px solid #bbb;border-radius:4px;padding:0 6px;color:#444;white-space:nowrap}
 .st.dark{border-color:#1a1a1a;color:#1a1a1a;font-weight:600}
@@ -321,7 +321,7 @@ function billLine(b){const st=stateOf(b);
   if(st==='rejected')return `${b.days} days  ·  Rejected ${dNum(b.at)}`;
   return `${b.days} days  ·  Cancelled ${dNum(b.at)}`}
 function bills(){const F={All:()=>true,Active:b=>['active','matured'].includes(stateOf(b)),'In progress':b=>['pending','processing'].includes(stateOf(b)),Cancelled:b=>['cancelled','rejected'].includes(stateOf(b))};
-  const list=S.bills.slice().sort((a,b)=>b.id-a.id).filter(F[S.filter]);
+  const list=S.bills.slice().sort((a,b)=>((stateOf(a)==='rejected')-(stateOf(b)==='rejected'))||b.id-a.id).filter(F[S.filter]);
   return `${bar('Treasury Bills',{info:true})}<div class="body"><b>My Bills</b>
   <div class="chips" style="margin:10px 0 12px">${Object.keys(F).map(f=>`<button class="chip" aria-pressed="${S.filter===f}" data-act="filter:${f}">${f}</button>`).join('')}</div>
   <div style="display:grid;gap:10px">${list.map((b,i)=>{const st=stateOf(b);return `<button class="bill" style="--i:${i}" data-act="open:${b.id}"><span class="t"><span class="bf"><span>Face value:</span> <span>EGP</span> <b>${money(b.face)}</b></span><span class="st st-${st}">${SLBL[st]}</span></span><span class="bl">${billLine(b)}</span></button>`}).join('')||'<p class="small">Nothing here yet.</p>'}</div>
