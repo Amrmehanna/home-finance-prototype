@@ -24,7 +24,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .proto input{border:1px solid #aaa;border-radius:6px;padding:4px 8px;min-height:32px;background:#fff;color-scheme:light}
 .ghost{border:1px solid #aaa;border-radius:6px;padding:5px 10px;min-height:32px;background:#fff}
 .stage{display:flex;justify-content:center;align-items:flex-start;padding:16px 12px}
-.phone{position:relative;width:375px;height:min(812px,calc(100dvh - 68px));min-height:560px;background:#fafafa;border-radius:36px;box-shadow:0 0 0 10px #fff,0 0 0 11px #d6d6d6;overflow:hidden;display:flex;flex-direction:column}
+.phone{position:relative;width:375px;height:min(812px,calc(100dvh - 68px));min-height:560px;background:#fafafa;border-radius:36px;box-shadow:0 0 0 10px #fff,0 0 0 11px #d6d6d6;overflow:hidden;overflow:clip;display:flex;flex-direction:column}
 .sbar{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 4px;font-weight:600;font-size:15px;flex:none}
 .sbar span:last-child{letter-spacing:2px;font-size:12px}
 .appbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:48px;padding:0 6px;flex:none}
@@ -39,7 +39,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .btn:disabled{background:#c9c9c9;cursor:not-allowed}
 .btn.out{background:#fff;color:var(--ink);border:1px solid var(--ink)}
 .card{background:#fff;border-radius:12px;padding:14px}
-.note{display:flex;gap:12px;align-items:flex-start;background:#efefef;border-radius:10px;padding:12px 16px;font-size:14px;line-height:1.4;color:#333}.note>svg:first-child{width:20px;height:20px;flex:none;margin-top:0}
+.note{display:flex;gap:12px;align-items:flex-start;background:#efefef;border-radius:10px;padding:12px 16px;font-size:13px;line-height:1.4;color:#333}.note>svg:first-child{width:20px;height:20px;flex:none;margin-top:0}
 .note svg{flex:none;width:18px;height:18px;margin-top:1px}
 .mute{color:var(--mute)}.small{font-size:12px;color:var(--mute)}
 .rows{display:grid;gap:14px}
@@ -76,7 +76,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px}
 .chip{border:1px solid #bbb;border-radius:16px;padding:4px 12px;font-size:12.5px;white-space:nowrap;background:#fff}
 .chip[aria-pressed=true]{border:2px solid var(--ink);font-weight:600}
-.bill{width:100%;text-align:left;background:#fff;border-radius:10px;padding:12px 14px;display:grid;gap:4px}
+.bill{width:100%;text-align:left;background:#fff;border:1px solid #e6e6e6;border-radius:8px;padding:14px 16px;display:grid;gap:6px}.bill .bf{font-size:13px;color:#6b6b6b}.bill .bf b{font-size:17px;font-weight:600;color:#1a1a1a;margin-left:2px}.bill .bl{font-size:12px;color:#5c5c5c}.bill .st{font-size:12px;font-weight:600;border:0;border-radius:4px;padding:3px 8px;background:#ededed;color:#545454}.bill .st-pending,.bill .st-processing{background:#e6f0fa;color:#1f5fa8}.bill .st-active,.bill .st-done,.bill .st-matured{background:#e6f6ee;color:#157347}.bill .st-rejected{background:#fceced;color:#c3343f}
 .bill .t{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .st{font-size:11px;border:1px solid #bbb;border-radius:4px;padding:0 6px;color:#444;white-space:nowrap}
 .st.dark{border-color:#1a1a1a;color:#1a1a1a;font-weight:600}
@@ -244,7 +244,8 @@ function back(){if(stack.length>1)stack.pop();navDir='pop';render()}
 function render(){settle();const s=stack[stack.length-1];closeSheet(true);const dir=navDir;navDir=null;
   
   scr.innerHTML=({home,onboard,about,buy,review,bills,detail})[s]();document.getElementById('sbimg').style.display=s==='home'?'none':'block';if(dir){scr.classList.remove('push','pop','fade');void scr.offsetWidth;scr.classList.add(dir)}
-  const b=scr.querySelector('.body');if(b)b.scrollTop=0;bind();}
+  const b=scr.querySelector('.body');if(b)b.scrollTop=0;placeProto(s);bind();}
+let PROTO=null;function placeProto(s){const pr=PROTO||(PROTO=document.querySelector('.proto'));const m=scr.querySelector('.hm-mid');if(s==='home'&&m){m.prepend(pr);pr.style.display=''}else{pr.style.display='none';document.body.prepend(pr)}}
 // ---------- screens ----------
 function totals(){let acc=0,hold=0;for(const k in S.accs){acc+=avail(k);hold+=S.accs[k].hold}let tb=0;for(const b of S.bills){const st=stateOf(b);if(st==='active')tb+=b.face}return {acc,hold,tb,total:acc+hold+tb}}
 function home(){
@@ -278,7 +279,7 @@ function faceCheck(){const v=+String(S.face).replace(/\D/g,'');if(!v)return {v:0
   return {v,ok:true,msg:'',err:false}}
 function buy(){return `${bar('Primary Market')}<div class="body" id="bbody">
   <h2>Buy Treasury bills</h2>
-  <h3 style="margin:0 0 10px;display:flex;align-items:center;gap:4px" id="fvl">Face value<button class="fi" data-act="faceInfo" aria-label="What is the face value?">${ICO.info}</button></h3>
+  <h3 style="margin:0 0 10px;display:flex;align-items:center;gap:4px" id="fvl">Enter face value<button class="fi" data-act="faceInfo" aria-label="What is the face value?">${ICO.info}</button></h3>
   <div class="fld" id="ffld" data-act="kbOpen"><label for="face">Amount</label><div class="in"><span class="mute">EGP</span><input id="face" inputmode="none" autocomplete="off" placeholder="0" value="${S.face?money(+S.face):''}" aria-describedby="fhint"></div></div>
   <div class="hint" id="fhint"></div>
   <div id="matSec" hidden><h3 style="margin-top:22px">Select maturity period</h3>
@@ -323,7 +324,7 @@ function bills(){const F={All:()=>true,Active:b=>['active','matured'].includes(s
   const list=S.bills.slice().sort((a,b)=>b.id-a.id).filter(F[S.filter]);
   return `${bar('Treasury Bills',{info:true})}<div class="body"><b>My Bills</b>
   <div class="chips" style="margin:10px 0 12px">${Object.keys(F).map(f=>`<button class="chip" aria-pressed="${S.filter===f}" data-act="filter:${f}">${f}</button>`).join('')}</div>
-  <div style="display:grid;gap:10px">${list.map((b,i)=>{const st=stateOf(b);return `<button class="bill" style="--i:${i}" data-act="open:${b.id}"><span class="t"><span><span class="small">Face value:</span> <span class="small">EGP</span> <b>${money(b.face)}</b></span><span class="st${st==='pending'||st==='processing'?' dark':''}">${SLBL[st]}</span></span><span class="small">${billLine(b)}</span></button>`}).join('')||'<p class="small">Nothing here yet.</p>'}</div>
+  <div style="display:grid;gap:10px">${list.map((b,i)=>{const st=stateOf(b);return `<button class="bill" style="--i:${i}" data-act="open:${b.id}"><span class="t"><span class="bf"><span>Face value:</span> <span>EGP</span> <b>${money(b.face)}</b></span><span class="st st-${st}">${SLBL[st]}</span></span><span class="bl">${billLine(b)}</span></button>`}).join('')||'<p class="small">Nothing here yet.</p>'}</div>
   </div><div class="foot">${note('Buy or sell orders from the branch won’t appear here.')}<button class="btn" data-act="go:buy">Buy</button></div>`}
 function detail(){const b=S.bills.find(x=>x.id===S.sel),st=stateOf(b),a=S.accs[b.acc];const fee=b.fee??feeFor(b.face),total=b.total??b.face+fee;
   const mt=b.exec?matFor(b.exec,b.days):null;const can=st==='pending';
@@ -343,7 +344,7 @@ function detail(){const b=S.bills.find(x=>x.id===S.sel),st=stateOf(b),a=S.accs[b
   ${st==='rejected'?`<p class="small" style="margin-top:12px">The held amount (${money2(total)} EGP) is back in your account.</p>`:''}
   </div>${can?`<div class="foot"><div class="small" style="display:flex;gap:6px;align-items:center">${ICO.clock.replace('<svg','<svg width="14" height="14"')}You can cancel this request until ${dShort(b.cut).replace(/^(\w+) /,'$1 ')}, 02:00 PM.</div><button class="btn out" data-act="cancelAsk">Cancel request</button></div>`:st==='processing'?`<div class="foot">${note('The cut-off has passed, so this request can’t be cancelled anymore.')}</div>`:''}`}
 // ---------- sheets ----------
-function openSheet(h){sheet.innerHTML=`<div class="grab"></div>${h}`;sw.classList.add('show');const f=sheet.querySelector('button');f&&f.focus()}
+function openSheet(h){sheet.innerHTML=`<div class="grab"></div>${h}`;sw.classList.add('show');const f=sheet.querySelector('button');f&&f.focus({preventScroll:true});document.getElementById('phone').scrollTop=0}
 function closeSheet(silent){sw.classList.remove('show')}
 sw.addEventListener('click',e=>{if(e.target===sw)closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
