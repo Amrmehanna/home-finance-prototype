@@ -27,7 +27,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-of
 .phone{position:relative;width:375px;height:min(812px,calc(100dvh - 68px));min-height:560px;background:#fafafa;border-radius:36px;box-shadow:0 0 0 10px #fff,0 0 0 11px #d6d6d6;overflow:hidden;overflow:clip;display:flex;flex-direction:column}
 .sbar{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 4px;font-weight:600;font-size:15px;flex:none}
 .sbar span:last-child{letter-spacing:2px;font-size:12px}
-.appbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:56px;padding:6px 12px 0;flex:none}
+.appbar{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:64px;padding:8px 12px;margin-bottom:12px;box-sizing:border-box;flex:none}
 .appbar h1{margin:0;text-align:center;font-size:16px;font-weight:600}
 .ib{width:44px;height:44px;display:grid;place-items:center;border-radius:22px}
 .ib:hover{background:#eee}
@@ -114,7 +114,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 @media (max-width:500px){html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{display:flex;flex-direction:column;height:100dvh}.stage{padding:0;flex:1;min-height:0}.phone{width:100%;height:100%;min-height:0;border-radius:0;box-shadow:none}.home-ind{display:none}
  #sbimg,.hm-top{display:none!important}.phone{padding-top:env(safe-area-inset-top)}.foot{padding-bottom:max(16px,env(safe-area-inset-bottom))}.kb{padding-bottom:max(10px,env(safe-area-inset-bottom))}.sheet{padding-bottom:max(24px,env(safe-area-inset-bottom))}.hm-nav{padding-bottom:env(safe-area-inset-bottom);background:#fff}.proto{height:30px}}
 .body.kbpad{padding-bottom:300px}
-@media (max-height:760px){.kb{gap:5px;padding-top:5px}.kb button{min-height:40px;font-size:21px}.kb button small{font-size:8px}.kb .kbdone{min-height:40px}.body.kbpad{padding-bottom:250px}h2{font-size:21px;margin:4px 0 10px}.mat{padding:10px 0 8px}.mat b{font-size:18px}.appbar{height:52px}}
+@media (max-height:760px){.kb{gap:5px;padding-top:5px}.kb button{min-height:40px;font-size:21px}.kb button small{font-size:8px}.kb .kbdone{min-height:40px}.body.kbpad{padding-bottom:250px}h2{font-size:21px;margin:4px 0 10px}.mat{padding:10px 0 8px}.mat b{font-size:18px}.appbar{height:56px;margin-bottom:8px}}
 .acard{display:grid;gap:4px;width:100%;text-align:left;background:#fff;border:1px solid #ececec;border-radius:14px;padding:14px 16px;box-shadow:0 1px 4px rgba(0,0,0,.06);font-size:14px}
 .acard .an{font-weight:600;color:#666}.acard .ab{font-size:16px}.acard .ab b{font-size:20px;font-weight:700}
 .acard.sel{border:1.5px solid #1a1a1a}.acard:disabled{opacity:.5;cursor:not-allowed}
