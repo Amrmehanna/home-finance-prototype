@@ -254,7 +254,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .fld.err,.fld.err.focus{border:2px solid #c3343f!important}
 .hint.err{color:#c3343f!important;font-weight:600;display:flex;align-items:center;gap:6px}
 .hint .eico{flex:none}
-</style>
+.err-line{margin:8px 2px 0;color:#c3343f;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}.card.acc.short{border:1px solid #c3343f!important}</style>
 </head>
 <body>
 <div class="proto" aria-label="Prototype controls">
@@ -395,7 +395,7 @@ function updBuy(){const f=faceCheck(),inp=scr.querySelector('#face');if(!inp)ret
   scr.querySelector('#kb').classList.toggle('show',S.kb);const bb=scr.querySelector('#bbody');bb.classList.toggle('kbpad',S.kb);if(S.kb&&showMat&&wasHidden){const m=scr.querySelector('#matSec');const kbH=scr.querySelector('#kb').offsetHeight;const r=m.getBoundingClientRect(),br=bb.getBoundingClientRect();const bottomVisible=br.bottom-kbH;if(r.bottom>bottomVisible){const fr=scr.querySelector('#ffld').getBoundingClientRect();bb.scrollTo({top:Math.max(0,bb.scrollTop+(fr.top-br.top)-10),behavior:'smooth'})}}scr.querySelector('#bfoot').hidden=S.kb;
   scr.querySelector('[data-act=toReview]').disabled=!sd}
 function calc(){const face=faceCheck().v,fee=feeFor(face),cut=cutoffFor(S.days),ex=execFor(cut),mt=matFor(ex,S.days);return {face,fee,total:face+fee,cut,ex,mt}}
-function review(){const c=calc(),a=S.accs[S.acc],av=avail(S.acc),short=c.total>av;
+function review(){const c=calc(),a=S.accs[S.acc],av=avail(S.acc),short=c.face>av;
   return `${bar('Review')}<div class="body">
   <div class="card rows" style="margin-top:8px">
    <div class="row"><span>Face value</span><b>${money(c.face)} EGP</b></div>
@@ -406,10 +406,10 @@ function review(){const c=calc(),a=S.accs[S.acc],av=avail(S.acc),short=c.total>a
   </div>
   <p style="font-size:12.5px;margin:10px 2px 0">Fees applied <button data-act="fees" style="font-weight:600;text-decoration:underline;font-size:12.5px">Know more</button></p>
   <h3>Deduct amount from</h3>
-  <div class="card acc"><div class="top"><span>${a.name}</span><button class="chg" data-act="accs">Change</button></div><div class="small">Account number: ${a.no}</div>
+  <div class="card acc${short?' short':''}"><div class="top"><span>${a.name}</span><button class="chg" data-act="accs">Change</button></div><div class="small">Account number: ${a.no}</div>
    <div>EGP <span class="big">${money2(av)}</span></div>
    ${short?'':`<div class="balaft"><span>Balance after</span> <span>EGP</span> <b>${money2(av-c.face)}</b></div>`}
-   ${short?`<div class="err-line">Not enough balance for ${money2(c.total)} EGP. Pick another account or lower the face value.</div>`:''}</div>
+   </div>${short?`<div class="err-line"><svg class="eico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor" stroke="none"/></svg><span>Insufficient balance.</span></div>`:''}
   </div><div class="foot">${note('Face value amount will be placed on hold until execution date.')}<button class="btn" data-act="submit" ${short?'disabled':''}>Submit request</button></div>`}
 const SLBL={pending:'In progress',processing:'In progress',active:'Purchased',matured:'Matured',rejected:'Rejected',cancelled:'Cancelled'};
 function billLine(b){const st=stateOf(b);
@@ -473,10 +473,10 @@ document.getElementById('phone').addEventListener('click',e=>{const b=e.target.c
   <button class="btn" data-act="close" style="margin-top:20px">Got it</button>`)}
   else if(a==='kbOpen'){if(!S.kb){S.kb=true;updBuy()}}
   else if(a==='toReview'){if(faceCheck().ok)go('review')}
-  else if(a==='accs'){const c=calc();openSheet(`<h3 style="margin:8px 0 18px;text-align:center;font-size:18px">Deduct amount from</h3><button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><div style="display:grid;gap:12px">${Object.entries(S.accs).map(([k,x],i)=>{const av=avail(k),ok=av>=c.total,sel=k===S.acc;return `<button style="--i:${i+1}" class="acard${sel?' sel':''}" data-act="pick:${k}" ${ok?'':'disabled'} aria-pressed="${sel}"><span class="an">${x.name}</span><span>Account number: ${x.no}</span><span class="ab"><span>EGP</span> <b>${money(av)}</b></span>${ok?'':`<span class="small">Not enough balance for ${money2(c.total)} EGP</span>`}</button>`}).join('')}</div>`)}
+  else if(a==='accs'){const c=calc();openSheet(`<h3 style="margin:8px 0 18px;text-align:center;font-size:18px">Deduct amount from</h3><button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><div style="display:grid;gap:12px">${Object.entries(S.accs).map(([k,x],i)=>{const av=avail(k),ok=true,sel=k===S.acc;return `<button style="--i:${i+1}" class="acard${sel?' sel':''}" data-act="pick:${k}" ${ok?'':'disabled'} aria-pressed="${sel}"><span class="an">${x.name}</span><span>Account number: ${x.no}</span><span class="ab"><span>EGP</span> <b>${money(av)}</b></span></button>`}).join('')}</div>`)}
   else if(a==='pick'){S.acc=arg;closeSheet();setTimeout(()=>render(),320)}
   else if(a==='close')closeSheet();
-  else if(a==='submit'){const c=calc();if(c.total>avail(S.acc))return;const id=Math.max(0,...S.bills.map(b=>b.id))+1;
+  else if(a==='submit'){const c=calc();if(c.face>avail(S.acc))return;const id=Math.max(0,...S.bills.map(b=>b.id))+1;
     S.bills.push({id,ref:`TB-${NOW().getFullYear()}-${String(4802+id).padStart(6,'0')}`,face:c.face,days:S.days,status:'pending',sub:NOW(),cut:c.cut,exec:c.ex,fee:c.fee,total:c.total,acc:S.acc});S.accs[S.acc].hold+=c.face;S.lastId=id;
     openSheet(`<div class="tick">${ICO.check.replace('<svg','<svg width="34" height="34"')}</div><h3 style="text-align:center;font-size:18px;margin:0 0 6px">Request submitted successfully</h3><p class="mute" style="text-align:center;margin:0 0 18px">Execution is expected on <b style="color:#1a1a1a">${dLong(c.ex)}</b>.</p><button class="btn" data-act="done">Done</button>`);sw.classList.add('lock')}
   else if(a==='done'){closeSheet();S.face='';S.filter='All';setTimeout(()=>{stack=['home','bills'];navDir='push';render()},300)}
@@ -547,7 +547,7 @@ const AR={
 'All':'الكل','Active':'سارية','Cancelled':'ملغي','Purchased':'تم الشراء','Rejected':'مرفوض','Paid':'مدفوع',
 'Face value:':'القيمة الاسمية:','Executed on':'تم التنفيذ في','Cancelled on':'أُلغي في','Rejected on':'رُفض في',
 'Buy or sell orders from the branch won’t appear here.':'لن تظهر هنا أوامر الشراء أو البيع المنفذة من الفرع.','Nothing here yet.':'لا توجد أذون بعد.',
-'Back':'رجوع','Cards':'البطاقات','Offers':'العروض','View all':'عرض الكل','Apply for new card':'اطلب بطاقة جديدة','Close':'إغلاق','Delete':'حذف','Number pad':'لوحة الأرقام','User':'المستخدم','Prototype controls':'إعدادات النموذج'
+'Back':'رجوع','Insufficient balance.':'لا يوجد رصيد كافٍ.','Cards':'البطاقات','Offers':'العروض','View all':'عرض الكل','Apply for new card':'اطلب بطاقة جديدة','Close':'إغلاق','Delete':'حذف','Number pad':'لوحة الأرقام','User':'المستخدم','Prototype controls':'إعدادات النموذج'
 };
 const AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const EN_M=['January','February','March','April','May','June','July','August','September','October','November','December'];
