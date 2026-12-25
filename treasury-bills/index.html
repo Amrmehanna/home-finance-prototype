@@ -254,7 +254,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .fld.err,.fld.err.focus{border:2px solid #c3343f!important}
 .hint.err{color:#c3343f!important;font-weight:600;display:flex;align-items:center;gap:6px}
 .hint .eico{flex:none}
-.err-line{margin:8px 2px 0;color:#c3343f;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}.card.acc.short{border:1px solid #c3343f!important}.kmore{font-weight:600;text-decoration:underline;color:inherit}.rinf{display:inline-flex;align-items:center;gap:6px}.rinf .fi{display:inline-flex;padding:4px;margin:-4px}
+.err-line{margin:8px 2px 0;color:#c3343f;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}.card.acc.short{border:1px solid #c3343f!important}.kmore{font-weight:600;text-decoration:underline;color:inherit}.rinf{display:inline-flex;align-items:center;gap:6px;font:inherit;color:inherit;padding:4px 0;margin:-4px 0}.rinf .fi{display:inline-flex}
 .proto{height:28px!important;border-bottom:0!important;background:transparent!important;font-size:10.5px!important;gap:8px!important;opacity:.75}
 .proto b{font-weight:500!important;color:#9a9a9a}
 .proto .seg{border:1px solid #dcdcdc!important;border-radius:12px!important;background:#f3f3f3}
@@ -405,7 +405,7 @@ function review(){const c=calc(),a=S.accs[S.acc],av=avail(S.acc),short=c.face>av
   return `${bar('Review')}<div class="body">
   <div class="card rows" style="margin-top:8px">
    <div class="row"><span>Face value</span><b>${money(c.face)} EGP</b></div>
-   <div class="row"><span>Interest rate</span><b class="rinf">Auction average<button class="fi" data-act="rateInfo" aria-label="How is the interest rate set?">${ICO.info}</button></b></div>
+   <div class="row"><button class="rinf" data-act="rateInfo" aria-label="How is the interest rate set?">Interest rate<span class="fi">${ICO.info}</span></button><b>Auction average</b></div>
    <div class="row"><span>Maturity period</span><b>${S.days} days</b></div>
    <div class="row"><span>Expected execution</span><b>${dLong(c.ex)}</b></div>
    <div class="row"><span>Maturity date</span><b>${dLong(c.mt)}</b></div>
