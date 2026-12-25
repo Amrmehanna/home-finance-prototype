@@ -260,7 +260,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .proto .seg{border:1px solid #dcdcdc!important;border-radius:12px!important;background:#f3f3f3}
 .proto .seg button{font-size:10.5px!important;min-height:20px!important;padding:1px 9px!important;background:transparent!important;color:#8a8a8a!important;border-radius:10px}
 .proto .seg button[aria-pressed=true]{background:#fff!important;color:#4a4a4a!important;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.cbel{display:flex;width:fit-content;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:underline;color:#1a1a1a;margin:-8px 0 28px}[dir=rtl] .cbel svg{transform:scaleX(-1)}</style>
+.cbel{display:inline;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:underline;color:#1a1a1a;margin:0}[dir=rtl] .cbel svg{transform:scaleX(-1)}</style>
 </head>
 <body>
 <div class="proto" aria-label="Prototype controls">
@@ -468,7 +468,7 @@ document.getElementById('phone').addEventListener('click',e=>{const b=e.target.c
   else if(a==='copy')toast('Unified code copied.');
   else if(a==='days'){S.days=+arg;S.kb=false;updBuy()}
   else if(a==='key'){S.showErr=false;if(arg==='del')S.face=S.face.slice(0,-1);else S.face=(S.face+arg).replace(/^0+/,'').slice(0,10);updBuy()}
-  else if(a==='rateInfo'){openSheet(`<button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><h3 style="margin:6px 0 10px;font-size:18px">How is the interest rate set?</h3><p class="mute" style="font-size:14px;margin:0 0 18px">Your interest rate is based on the auction average set through the Central Bank of Egypt (CBE). The CBE announces this average after each auction.</p><a class="cbel" href="${LANG==='ar'?'https://www.cbe.org.eg/ar/auctions/egp-t-bills':'https://www.cbe.org.eg/en/auctions/egp-t-bills'}" target="_blank" rel="noopener">See auction results on the CBE website</a><button class="btn" data-act="close">Got it</button>`)}
+  else if(a==='rateInfo'){openSheet(`<button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><h3 style="margin:6px 0 10px;font-size:18px">How is the interest rate set?</h3><p class="mute" style="font-size:14px;margin:0 0 18px">Your interest rate is based on the auction average set through the Central Bank of Egypt (CBE). The CBE announces this average after each auction. You can follow the results on the <a class="cbel" href="${LANG==='ar'?'https://www.cbe.org.eg/ar/auctions/egp-t-bills':'https://www.cbe.org.eg/en/auctions/egp-t-bills'}" target="_blank" rel="noopener">CBE website</a>.</p><button class="btn" data-act="close">Got it</button>`)}
   else if(a==='quick'){S.showErr=false;S.face=String(arg);updBuy()}
   else if(a==='kbDone'){S.kb=false;S.showErr=true;scr.querySelector('#face').blur();updBuy()}
   else if(a==='fees'){const c=calc();openSheet(`<button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><h3 style="margin:6px 0 12px;font-size:18px">Fees</h3>
@@ -554,7 +554,7 @@ const AR={
 'All':'الكل','Active':'سارية','Cancelled':'ملغي','Purchased':'تم الشراء','Rejected':'مرفوض','Paid':'مدفوع',
 'Face value:':'القيمة الاسمية:','Executed on':'تم التنفيذ في','Cancelled on':'أُلغي في','Rejected on':'رُفض في',
 'Buy or sell orders from the branch won’t appear here.':'لن تظهر هنا أوامر الشراء أو البيع المنفذة من الفرع.','Nothing here yet.':'لا توجد أذون بعد.',
-'Back':'رجوع','See auction results on the CBE website':'عرض نتائج العطاءات على موقع البنك المركزي','How is the interest rate set?':'كيف يتحدد العائد؟','Your interest rate is based on the auction average set through the Central Bank of Egypt (CBE). The CBE announces this average after each auction.':'يُحتسب العائد على أساس متوسط العطاء من خلال البنك المركزي المصري، ويُعلن البنك المركزي عن متوسط العطاء بعد انتهاء كل عطاء.','Insufficient balance.':'لا يوجد رصيد كافٍ.','Cards':'البطاقات','Offers':'العروض','View all':'عرض الكل','Apply for new card':'اطلب بطاقة جديدة','Close':'إغلاق','Delete':'حذف','Number pad':'لوحة الأرقام','User':'المستخدم','Prototype controls':'إعدادات النموذج'
+'Back':'رجوع','See auction results on the CBE website':'عرض نتائج العطاءات على موقع البنك المركزي','How is the interest rate set?':'كيف يتحدد العائد؟','Your interest rate is based on the auction average set through the Central Bank of Egypt (CBE). The CBE announces this average after each auction. You can follow the results on the':'يُحتسب العائد على أساس متوسط العطاء من خلال البنك المركزي المصري، ويُعلن البنك المركزي عن متوسط العطاء بعد انتهاء كل عطاء. يمكنك متابعة النتائج من خلال','CBE website':'موقع البنك المركزي','Insufficient balance.':'لا يوجد رصيد كافٍ.','Cards':'البطاقات','Offers':'العروض','View all':'عرض الكل','Apply for new card':'اطلب بطاقة جديدة','Close':'إغلاق','Delete':'حذف','Number pad':'لوحة الأرقام','User':'المستخدم','Prototype controls':'إعدادات النموذج'
 };
 const AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const EN_M=['January','February','March','April','May','June','July','August','September','October','November','December'];
