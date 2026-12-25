@@ -271,6 +271,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 </div></div>
 <script>
 {
+const INIT_HASH=location.hash;
 const DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const p2=n=>String(n).padStart(2,'0');
 const money=n=>Math.round(n).toLocaleString('en-US');
@@ -330,7 +331,7 @@ const note=t=>`<div class="note">${ICO.info}<span>${t}</span></div>`;
 let navDir='fade';
 function go(s){stack.push(s);navDir='push';render()}
 function back(){if(stack.length>1)stack.pop();navDir='pop';render()}
-function render(){settle();const s=stack[stack.length-1];closeSheet(true);const dir=navDir;navDir=null;
+function render(){settle();const s=stack[stack.length-1];try{const st={k:stack.join('.'),o:S.old?1:0,s:S.sel??''};const u=new URL(location.href);u.hash='s='+encodeURIComponent(JSON.stringify(st));history.replaceState(null,'',u.href)}catch(e){}closeSheet(true);const dir=navDir;navDir=null;
   
   scr.innerHTML=({home,onboard,about,buy,review,bills,detail})[s]();document.getElementById('sbimg').style.display=s==='home'?'none':'block';if(dir){scr.classList.remove('push','pop','fade');void scr.offsetWidth;scr.classList.add(dir)}
   const b=scr.querySelector('.body');if(b)b.scrollTop=0;placeProto(s);bind();}
@@ -620,9 +621,25 @@ function bindCarousels(){document.querySelectorAll('.hsc').forEach(sc=>{if(sc._b
 new MutationObserver(()=>bindCarousels()).observe(document.getElementById('phone'),{childList:true,subtree:true});bindCarousels();
 
 
+
+function restoreHash(){try{const m=INIT_HASH.match(/s=([^&]+)/);if(!m)return;const st=JSON.parse(decodeURIComponent(m[1]));const k=String(st.k||'').split('.').filter(x=>['home','onboard','bills','about','buy','review','detail'].includes(x));if(!k.length||k[0]!=='home')return;
+  seed(!!st.o);document.getElementById('uNew').setAttribute('aria-pressed',!st.o);document.getElementById('uOld').setAttribute('aria-pressed',!!st.o);
+  let ks=k;if(ks.includes('detail')){const id=+st.s;if(S.bills.some(b=>b.id===id))S.sel=id;else ks=ks.slice(0,ks.indexOf('detail'))}
+  if(ks.includes('review')){S.face='50000';S.days=91;S.kb=false}else if(ks.includes('buy')){S.face='';S.kb=true}
+  if(S.bills.length||ks.includes('bills'))S.firstVisit=false;
+  stack=ks;navDir='fade';render();if(LANG==='ar'){arBusy=true;arFix(document.getElementById('phone'));arObs.takeRecords();arBusy=false}}catch(e){}}
+
+
+(function tripleTap(){const ph=document.getElementById('phone');let taps=[],sx=0,sy=0;
+  ph.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY},{passive:true});
+  ph.addEventListener('pointerup',e=>{if(e.target.closest('.kb,input,.hsc'))return;if(Math.hypot(e.clientX-sx,e.clientY-sy)>12){taps=[];return}
+    const n=Date.now();taps=taps.filter(t=>n-t<650);taps.push(n);
+    if(taps.length>=3){taps=[];setLang(LANG==='ar'?'en':'ar');setTimeout(()=>toast(LANG==='ar'?'العربية':'English'),60)}},{passive:true});
+})();
+
 function saveState(){try{sessionStorage.setItem('tb_state',JSON.stringify({S,stack,t:Date.now()}))}catch(e){}}
 addEventListener('pagehide',saveState);
-(function restoreState(){try{const raw=sessionStorage.getItem('tb_state');if(!raw)return;sessionStorage.removeItem('tb_state');
+(function restoreState(){try{const raw=sessionStorage.getItem('tb_state');if(!raw){restoreHash();return}sessionStorage.removeItem('tb_state');
   const d=JSON.parse(raw,(k,v)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(v)?new Date(v):v);
   if(!d||!d.S||!Array.isArray(d.stack)||!d.stack.length||Date.now()-d.t>6*3600e3)return;
   S=d.S;stack=d.stack;S.kb=false;
