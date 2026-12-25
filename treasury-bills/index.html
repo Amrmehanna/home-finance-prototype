@@ -245,6 +245,11 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .acard.sel .acheck{background:var(--green);border-color:var(--green)}
 .acard.sel .acheck svg{opacity:1;stroke:#fff;color:#fff}
 [dir=rtl] .atbl th,[dir=rtl] .atbl td{text-align:right}
+
+.kbq{display:flex!important;gap:4px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:0 2px;overscroll-behavior-x:contain}
+.kbq::-webkit-scrollbar{display:none}
+.kb .kbq button{flex:0 0 auto;min-width:96px;padding:0 10px;scroll-snap-align:start}
+[dir=rtl] .kbq{direction:rtl}
 </style>
 </head>
 <body>
@@ -373,7 +378,7 @@ function buy(){return `${bar('Primary Market')}<div class="body" id="bbody">
   <div class="mats" role="radiogroup" aria-label="Maturity period">${Object.keys(TERMS).map(d=>`<button class="mat" role="radio" aria-checked="false" aria-pressed="false" data-act="days:${d}"><b>${d}</b><span>Days</span></button>`).join('')}</div></div>
   <div id="dateSec" hidden><p style="font-size:14px;margin:14px 0 6px">Execution is expected on <b id="exD"></b>.</p><p style="font-size:14px;margin:0">Maturity date <b id="mtD"></b></p></div>
   </div><div class="foot" id="bfoot">${note('Interest rate is determined by the CBE auction average.').replace('class="note"','class="note info"')}<button class="btn" data-act="toReview" disabled>Continue</button></div>
-  <div class="kb" id="kb" aria-label="Number pad">${['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>{if(k==='')return '<span aria-hidden="true"></span>';const L={2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'}[k]||'';const fn=k==='del'||k==='000';return `<button data-act="key:${k}" class="${fn?'kbfn':''}" aria-label="${k==='del'?'Delete':k}">${k==='del'?'<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linejoin="round"><path d="M8 2h15a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8l-6.5-8L8 2Z"/><path d="M12.5 6.5l7 7M19.5 6.5l-7 7" stroke-linecap="round"/></svg>':k}${L?`<small>${L}</small>`:''}</button>`}).join('')}<button class="kbdone" data-act="kbDone">Done</button><div class="kbq">${[25000,50000,75000].map(v=>`<button data-act="quick:${v}">${money(v)}</button>`).join('')}</div></div>`}
+  <div class="kb" id="kb" aria-label="Number pad">${['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>{if(k==='')return '<span aria-hidden="true"></span>';const L={2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'}[k]||'';const fn=k==='del'||k==='000';return `<button data-act="key:${k}" class="${fn?'kbfn':''}" aria-label="${k==='del'?'Delete':k}">${k==='del'?'<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linejoin="round"><path d="M8 2h15a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8l-6.5-8L8 2Z"/><path d="M12.5 6.5l7 7M19.5 6.5l-7 7" stroke-linecap="round"/></svg>':k}${L?`<small>${L}</small>`:''}</button>`}).join('')}<button class="kbdone" data-act="kbDone">Done</button><div class="kbq">${Array.from({length:10},(_,i)=>(i+1)*25000).map(v=>`<button data-act="quick:${v}">${money(v)}</button>`).join('')}</div></div>`}
 function updBuy(){const f=faceCheck(),inp=scr.querySelector('#face');if(!inp)return;
   if(document.activeElement!==inp||inp.value.replace(/\D/g,'')!==S.face)inp.value=S.face?money(+S.face):'';
   const se=f.err&&S.showErr;const hnt=scr.querySelector('#fhint');hnt.textContent=se?f.msg:'Minimum EGP 25,000 or a multiple of it.';hnt.classList.toggle('err',se);const fl=scr.querySelector('#ffld');if(se&&!fl.classList.contains('err')){fl.classList.add('err')}else if(!se)fl.classList.remove('err');
