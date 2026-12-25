@@ -415,7 +415,7 @@ function billLine(b){const st=stateOf(b);
   return `${b.days} days  ·  Cancelled ${dNum(b.at)}`}
 function bills(){const F={All:()=>true,Active:b=>['active','matured'].includes(stateOf(b)),'In progress':b=>['pending','processing'].includes(stateOf(b)),Cancelled:b=>['cancelled','rejected'].includes(stateOf(b))};
   const list=S.bills.slice().sort((a,b)=>((stateOf(a)==='rejected')-(stateOf(b)==='rejected'))||b.id-a.id).filter(S.bills.length>=2?F[S.filter]:F.All);
-  return `${bar('Treasury Bills',{info:true})}<div class="body"><div style="display:flex;justify-content:space-between;align-items:center"><b>My Bills</b><button data-act="copy" aria-label="Copy unified code 12345678" style="display:flex;gap:6px;align-items:center;font-size:12px;color:#555">Unified code <span style="color:#1a1a1a;font-weight:500">12345678</span>${ICO.copy.replace('<svg','<svg width="14" height="14"')}</button></div>
+  return `${bar('Treasury Bills',{info:true})}<div class="body"><div style="display:flex;justify-content:space-between;align-items:center"><b>My Requests</b><button data-act="copy" aria-label="Copy unified code 12345678" style="display:flex;gap:6px;align-items:center;font-size:12px;color:#555">Unified code <span style="color:#1a1a1a;font-weight:500">12345678</span>${ICO.copy.replace('<svg','<svg width="14" height="14"')}</button></div>
   ${S.bills.length>=2?`<div class="chips" style="margin:10px 0 12px">${Object.keys(F).map(f=>`<button class="chip" aria-pressed="${S.filter===f}" data-act="filter:${f}">${f}</button>`).join('')}</div>`:'<div style="height:10px"></div>'}
   <div style="display:grid;gap:10px">${list.map((b,i)=>{const st=stateOf(b);return `<button class="bill" style="--i:${i}" data-act="open:${b.id}"><span class="t"><span class="bf"><span>Face value:</span> <span>EGP</span> <b>${money(b.face)}</b></span><span class="st st-${st}">${SLBL[st]}</span></span><span class="bl">${billLine(b)}</span></button>`}).join('')||'<p class="small">Nothing here yet.</p>'}</div>
   </div><div class="foot">${note('Buy or sell orders from the branch won’t appear here.')}<button class="btn" data-act="go:buy">Buy</button></div>`}
@@ -492,7 +492,7 @@ document.getElementById('sbimg').src=IMG.top;syncNow();render();
  ph.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0){ptr.style.opacity=0;return}const s=scroller(e.target);if(s&&s.scrollTop>0){y0=null;return}
   const d=Math.min(dy*0.5,110);ptr.style.transform=`translateY(${d-48}px) rotate(${dy*1.5}deg)`;ptr.style.opacity=Math.min(1,dy/TH);if(dy>10&&e.cancelable)e.preventDefault()},{passive:false});
  ph.addEventListener('touchend',()=>{if(y0==null)return;y0=null;ptr.classList.add('back');
-  if(dy>=TH){busy=true;ptr.style.transform='translateY(40px)';ptr.classList.add('go');setTimeout(()=>{try{const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href);return}catch(e){}seed(S.old);navDir='fade';render();ptr.classList.remove('go');ptr.style.transform='translateY(-48px)';ptr.style.opacity=0;busy=false;toast('Refreshed. Everything is back to the start.')},700)}
+  if(dy>=TH){busy=true;ptr.style.transform='translateY(40px)';ptr.classList.add('go');setTimeout(()=>{try{saveState();const u=new URL(location.href);u.searchParams.set('v',Date.now());location.replace(u.href);return}catch(e){}seed(S.old);navDir='fade';render();ptr.classList.remove('go');ptr.style.transform='translateY(-48px)';ptr.style.opacity=0;busy=false;toast('Refreshed. Everything is back to the start.')},700)}
   else{ptr.style.transform='translateY(-48px)';ptr.style.opacity=0}});}
 
 setInterval(()=>{if(!nowOverride){syncNow()}},30000);
@@ -511,7 +511,7 @@ phone.addEventListener('touchend',()=>{if(x0==null||!on){x0=null;return}x0=null;
 /* ---------- Arabic (RTL) ---------- */
 const AR={
 'Prototype':'نموذج أولي','New user':'مستخدم جديد','Has bills':'لديه أذون',
-'Treasury Bills':'أذون الخزانة','Primary Market':'السوق الأولي','My Bills':'أذوني',
+'Treasury Bills':'أذون الخزانة','Primary Market':'السوق الأولي','My Requests':'طلباتي',
 'Invest and track your bills':'استثمر في أذون الخزانة','in one place':'وتابعها في مكان واحد','Explore':'استكشف',
 'Buy Treasury Bills from the primary market and earn returns at maturity, with terms to suit your goals.':'اشترِ أذون الخزانة من السوق الأولي واحصل على عائدك في تاريخ الاستحقاق، بمدد تناسب أهدافك.',
 'Short-term investment':'استثمار قصير الأجل','Flexible terms – choose your maturity':'مدد مرنة – اختر مدة الاستحقاق','Government-backed – secure investment':'بضمان الحكومة – استثمار آمن',
@@ -519,7 +519,7 @@ const AR={
 'About the primary market':'عن السوق الأولي','What is the primary market?':'ما هو السوق الأولي؟',
 'You buy new Treasury Bills straight from the government auction, run by the Central Bank of Egypt (CBE). Auctions happen every week.':'تشتري أذون خزانة جديدة مباشرةً من العطاء الحكومي الذي يديره البنك المركزي المصري، وتُطرح العطاءات كل أسبوع.',
 'Key facts':'معلومات أساسية','Minimum, in multiples of 25,000':'الحد الأدنى، بمضاعفات 25,000','3 to 12 months':'من 3 إلى 12 شهرًا','91, 182, 273 or 364 days':'91 أو 182 أو 273 أو 364 يومًا',
-'Auction average':'المتوسط من خلال البنك المركزي','Interest rate, set by the CBE':'العائد، يحدده البنك المركزي','Tax on your profit only':'ضريبة على العائد فقط',
+'Auction average':'متوسط العطاء','Interest rate, set by the CBE':'العائد، يحدده البنك المركزي','Tax on your profit only':'ضريبة على العائد فقط',
 'Cut-off and execution days':'مواعيد تلقي الطلبات والتنفيذ','Period':'المدة','Cut-off (02:00 PM)':'آخر موعد (02:00 م)','Execution':'التنفيذ',
 '3 or 9 months':'3 أو 9 أشهر','6 or 12 months':'6 أو 12 شهرًا','Next Tuesday':'الثلاثاء التالي',
 'Requests sent after the cut-off join the next auction. Public holidays can change these dates.':'الطلبات المقدَّمة بعد آخر موعد تدخل العطاء التالي، وقد تتغير المواعيد في العطلات الرسمية.',
@@ -614,6 +614,17 @@ function bindCarousels(){document.querySelectorAll('.hsc').forEach(sc=>{if(sc._b
   sc.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false}},true);
  })}
 new MutationObserver(()=>bindCarousels()).observe(document.getElementById('phone'),{childList:true,subtree:true});bindCarousels();
+
+
+function saveState(){try{sessionStorage.setItem('tb_state',JSON.stringify({S,stack,t:Date.now()}))}catch(e){}}
+addEventListener('pagehide',saveState);
+(function restoreState(){try{const raw=sessionStorage.getItem('tb_state');if(!raw)return;sessionStorage.removeItem('tb_state');
+  const d=JSON.parse(raw,(k,v)=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(v)?new Date(v):v);
+  if(!d||!d.S||!Array.isArray(d.stack)||!d.stack.length||Date.now()-d.t>6*3600e3)return;
+  S=d.S;stack=d.stack;S.kb=false;
+  document.getElementById('uNew').setAttribute('aria-pressed',!S.old);document.getElementById('uOld').setAttribute('aria-pressed',!!S.old);
+  navDir='fade';render();if(LANG==='ar'){arBusy=true;arFix(document.getElementById('phone'));arObs.takeRecords();arBusy=false}
+ }catch(e){}})();
 
 }
 document.addEventListener('gesturestart',e=>e.preventDefault());
