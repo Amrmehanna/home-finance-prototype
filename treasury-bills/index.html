@@ -463,7 +463,7 @@ function bind(){const inp=scr.querySelector('#face');if(!inp)return;
 document.getElementById('phone').addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const [a,arg]=b.dataset.act.split(/:(.*)/);
   if(a==='back')back();
   else if(a==='go'){if(arg==='buy'){S.face='';S.days=null;S.kb=true;S.showErr=false}go(arg)}
-  else if(a==='tbills'){if(S.firstVisit&&!S.bills.length){S.firstVisit=false;go('onboard')}else go('bills')}
+  else if(a==='tbills'){if(!S.bills.length)go('onboard');else go('bills')}
   else if(a==='lang')setLang(LANG==='ar'?'en':'ar');
   else if(a==='copy')toast('Unified code copied.');
   else if(a==='days'){S.days=+arg;S.kb=false;updBuy()}
