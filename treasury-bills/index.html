@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="color-scheme" content="light dark"><meta name="darkreader-lock"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><meta name="darkreader-lock"><meta name="format-detection" content="telephone=no, date=no, address=no, email=no"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
 <title>T-bills buy from primary · prototype</title>
 <meta name="claude:search" content="Clickable grayscale wireframe prototype of a mobile banking flow to buy Treasury Bills from the primary market, with real fee, date and balance calculations.">
@@ -260,7 +260,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .proto .seg{border:1px solid #dcdcdc!important;border-radius:12px!important;background:#f3f3f3}
 .proto .seg button{font-size:10.5px!important;min-height:20px!important;padding:1px 9px!important;background:transparent!important;color:#8a8a8a!important;border-radius:10px}
 .proto .seg button[aria-pressed=true]{background:#fff!important;color:#4a4a4a!important;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.cbel{display:inline;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:underline;color:#1a1a1a;margin:0}[dir=rtl] .cbel svg{transform:scaleX(-1)}:root{color-scheme:light dark}html{background:var(--bg)}button{color:inherit}</style>
+.cbel{display:inline;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:underline;color:#1a1a1a;margin:0}[dir=rtl] .cbel svg{transform:scaleX(-1)}:root{color-scheme:light dark}html{background:var(--bg)}button{color:inherit}#screen.ob,#screen.ob .appbar,#screen.ob .foot{background:#fff!important}#phone.obw{background:#fff!important}</style>
 </head>
 <body>
 <div class="proto" aria-label="Prototype controls">
@@ -339,7 +339,7 @@ function go(s){stack.push(s);navDir='push';render()}
 function back(){if(stack.length>1)stack.pop();navDir='pop';render()}
 function render(){settle();const s=stack[stack.length-1];try{const st={k:stack.join('.'),o:S.old?1:0,s:S.sel??''};const u=new URL(location.href);u.hash='s='+encodeURIComponent(JSON.stringify(st));history.replaceState(null,'',u.href)}catch(e){}closeSheet(true);const dir=navDir;navDir=null;
   
-  scr.innerHTML=({home,onboard,about,buy,review,bills,detail})[s]();document.getElementById('sbimg').style.display=s==='home'?'none':'block';if(dir){scr.classList.remove('push','pop','fade');void scr.offsetWidth;scr.classList.add(dir)}
+  scr.innerHTML=({home,onboard,about,buy,review,bills,detail})[s]();scr.classList.toggle('ob',s==='onboard');document.getElementById('phone').classList.toggle('obw',s==='onboard');document.getElementById('sbimg').style.display=s==='home'?'none':'block';if(dir){scr.classList.remove('push','pop','fade');void scr.offsetWidth;scr.classList.add(dir)}
   const b=scr.querySelector('.body');if(b)b.scrollTop=0;placeProto(s);bind();}
 let PROTO=null;function placeProto(s){const pr=PROTO||(PROTO=document.querySelector('.proto'));const m=scr.querySelector('.hm-mid');if(s==='home'&&m){m.prepend(pr);pr.style.display=''}else{pr.style.display='none';document.body.prepend(pr)}}
 // ---------- screens ----------
@@ -356,7 +356,7 @@ function home(){const ar=LANG==='ar',L=ar?'ar':'en';
   <div class="hsec"><div class="hhd"><b>Cards</b></div><div class="hsc"><img src="${IMG.en_card}" alt="Credit card ending 1213, available limit EGP 30,340" width="300" height="175"><button class="applyc"><span class="applyp">+</span><span>Apply for new card</span></button></div>${dots(2)}</div>
   <div class="hsec"><div class="hhd"><b>Offers</b><button class="hva">View all</button></div><div class="hsc">${offs}</div>${dots(3)}</div>
   <div style="height:16px"></div></div><img src="${ar?IMG.navAr:IMG.nav}" alt="" class="hm-nav"></div>`}
-function onboard(){return `${bar('Treasury Bills',{info:true})}<div class="body" style="background:#fff;border-radius:20px 20px 0 0;margin-top:40px;padding-top:20px">
+function onboard(){return `${bar('Treasury Bills',{info:true})}<div class="body" style="background:#fff;padding-top:12px">
   <h2>Treasury Bills<br>Primary Market</h2><p class="mute" style="font-size:14px;margin:0 0 18px">Buy Treasury Bills from the primary market and earn returns at maturity, with terms to suit your goals.</p>
   <div class="card" style="background:var(--soft);margin-top:0;display:grid;gap:14px;font-size:13px"><span style="display:flex;gap:12px;align-items:center"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M0 18C0 8.06 8.06 0 18 0s18 8.06 18 18-8.06 18-18 18S0 27.94 0 18Z" fill="#EFEFEF"/><circle cx="18" cy="18.5" r="7.5" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 14.5V18.5L20.5 20" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9.75H20" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Short-term investment</span><span style="display:flex;gap:12px;align-items:center"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M0 18C0 8.06 8.06 0 18 0s18 8.06 18 18-8.06 18-18 18S0 27.94 0 18Z" fill="#EFEFEF"/><rect x="10.75" y="11.75" width="14.5" height="13.5" rx="2" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M10.75 15.75H25.25" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.75 10V13.25M21.25 10V13.25" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M15.25 20.25L17.1 22.1L20.75 18.45" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Flexible terms – choose your maturity</span><span style="display:flex;gap:12px;align-items:center"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M0 18C0 8.06 8.06 0 18 0s18 8.06 18 18-8.06 18-18 18S0 27.94 0 18Z" fill="#EFEFEF"/><path d="M18 10.6 10.6 13.9v.9h14.8v-.9L18 10.6Z" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M11.75 17.6v3.3M15.9 17.6v3.3M20.1 17.6v3.3M24.25 17.6v3.3" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/><rect x="10.5" y="23" width="15" height="2.6" rx=".8" stroke="#262626" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Government-backed – secure investment</span></div>
   </div><div class="foot" style="background:#fff"><div class="card" style="background:var(--soft);display:flex;justify-content:space-between;font-size:13px;margin-bottom:12px"><span>Unified code</span><button data-act="copy" style="display:flex;gap:6px;align-items:center">${ICO.copy.replace('<svg','<svg width="16" height="16"')}12345678</button></div><button class="btn" data-act="go:buy">Buy</button></div>`}
