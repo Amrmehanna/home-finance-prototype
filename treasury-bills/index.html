@@ -254,7 +254,7 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .fld.err,.fld.err.focus{border:2px solid #c3343f!important}
 .hint.err{color:#c3343f!important;font-weight:600;display:flex;align-items:center;gap:6px}
 .hint .eico{flex:none}
-.err-line{margin:8px 2px 0;color:#c3343f;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}.card.acc.short{border:1px solid #c3343f!important}</style>
+.err-line{margin:8px 2px 0;color:#c3343f;display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600}.card.acc.short{border:1px solid #c3343f!important}.kmore{font-weight:600;text-decoration:underline;color:inherit}.rinf{display:inline-flex;align-items:center;gap:6px}.rinf .fi{display:inline-flex;padding:4px;margin:-4px}</style>
 </head>
 <body>
 <div class="proto" aria-label="Prototype controls">
@@ -399,12 +399,12 @@ function review(){const c=calc(),a=S.accs[S.acc],av=avail(S.acc),short=c.face>av
   return `${bar('Review')}<div class="body">
   <div class="card rows" style="margin-top:8px">
    <div class="row"><span>Face value</span><b>${money(c.face)} EGP</b></div>
-   <div class="row"><span>Interest rate</span><b>Auction average</b></div>
+   <div class="row"><span>Interest rate</span><b class="rinf">Auction average<button class="fi" data-act="rateInfo" aria-label="How is the interest rate set?">${ICO.info}</button></b></div>
    <div class="row"><span>Maturity period</span><b>${S.days} days</b></div>
    <div class="row"><span>Expected execution</span><b>${dLong(c.ex)}</b></div>
    <div class="row"><span>Maturity date</span><b>${dLong(c.mt)}</b></div>
   </div>
-  <p style="font-size:12.5px;margin:10px 2px 0">Fees applied <button data-act="fees" style="font-weight:600;text-decoration:underline;font-size:12.5px">Know more</button></p>
+  <p style="font-size:12.5px;margin:10px 2px 0">Fees applied <a class="kmore" href="${LANG==='ar'?'https://www.banquemisr.com/-/media/Custody-Fees-Arabic.ashx':'https://www.banquemisr.com/-/media/Custody-Fees-English.ashx'}" target="_blank" rel="noopener">Know more</a></p>
   <h3>Deduct amount from</h3>
   <div class="card acc${short?' short':''}"><div class="top"><span>${a.name}</span><button class="chg" data-act="accs">Change</button></div><div class="small">Account number: ${a.no}</div>
    <div>EGP <span class="big">${money2(av)}</span></div>
@@ -439,7 +439,7 @@ function detail(){const b=S.bills.find(x=>x.id===S.sel),st=stateOf(b),a=S.accs[b
   ${stop?`<div style="text-align:center;margin:14px 0 18px"><span class="st" style="font-size:12px;padding:3px 10px">${st==='rejected'?'Rejected':'Cancelled'} on ${dNum(b.at)}</span></div>`:`<div class="steps">${dots.map(d=>`<div><div class="dot${d.on?' on':''}">${d.on?ICO.check:''}</div><b style="font-weight:600">${d.l}</b><div class="small">${d.s}</div></div>`).join('')}</div>`}
   <b style="font-size:13px">Request details</b>
   <div class="card rows" style="margin-top:8px;font-size:13px">${rows.map(([k,v])=>`<div class="row" style="font-size:13px"><span class="mute">${k}</span><b>${v}</b></div>`).join('')}</div>
-  ${stop?'':`<p style="font-size:12.5px;margin:12px 2px 0">Fees applied <button data-act="fees" style="font-weight:600;text-decoration:underline;font-size:12.5px">Know more</button></p>`}
+  ${stop?'':`<p style="font-size:12.5px;margin:12px 2px 0">Fees applied <a class="kmore" href="${LANG==='ar'?'https://www.banquemisr.com/-/media/Custody-Fees-Arabic.ashx':'https://www.banquemisr.com/-/media/Custody-Fees-English.ashx'}" target="_blank" rel="noopener">Know more</a></p>`}
   ${st==='rejected'?`<p class="small" style="margin-top:12px">The held amount (${money2(b.face)} EGP) is back in your account.</p>`:''}
   </div>${can?`<div class="foot"><div class="small" style="display:flex;gap:6px;align-items:center">${ICO.clock.replace('<svg','<svg width="14" height="14"')}You can cancel this request until ${dShort(b.cut).replace(/^(\w+) /,'$1 ')}, 02:00 PM.</div><button class="btn out" data-act="cancelAsk">Cancel request</button></div>`:st==='processing'?`<div class="foot">${note('The cut-off has passed, so this request can’t be cancelled anymore.')}</div>`:''}`}
 // ---------- sheets ----------
@@ -462,6 +462,7 @@ document.getElementById('phone').addEventListener('click',e=>{const b=e.target.c
   else if(a==='copy')toast('Unified code copied.');
   else if(a==='days'){S.days=+arg;S.kb=false;updBuy()}
   else if(a==='key'){S.showErr=false;if(arg==='del')S.face=S.face.slice(0,-1);else S.face=(S.face+arg).replace(/^0+/,'').slice(0,10);updBuy()}
+  else if(a==='rateInfo'){openSheet(`<button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><h3 style="margin:6px 0 10px;font-size:18px">How is the interest rate set?</h3><p class="mute" style="font-size:14px;margin:0 0 18px">Your interest rate is based on the auction average set through the Central Bank of Egypt (CBE). The CBE announces this average after each auction.</p><button class="btn" data-act="close">Got it</button>`)}
   else if(a==='quick'){S.showErr=false;S.face=String(arg);updBuy()}
   else if(a==='kbDone'){S.kb=false;S.showErr=true;scr.querySelector('#face').blur();updBuy()}
   else if(a==='fees'){const c=calc();openSheet(`<button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><h3 style="margin:6px 0 12px;font-size:18px">Fees</h3>
@@ -547,7 +548,7 @@ const AR={
 'All':'الكل','Active':'سارية','Cancelled':'ملغي','Purchased':'تم الشراء','Rejected':'مرفوض','Paid':'مدفوع',
 'Face value:':'القيمة الاسمية:','Executed on':'تم التنفيذ في','Cancelled on':'أُلغي في','Rejected on':'رُفض في',
 'Buy or sell orders from the branch won’t appear here.':'لن تظهر هنا أوامر الشراء أو البيع المنفذة من الفرع.','Nothing here yet.':'لا توجد أذون بعد.',
-'Back':'رجوع','Insufficient balance.':'لا يوجد رصيد كافٍ.','Cards':'البطاقات','Offers':'العروض','View all':'عرض الكل','Apply for new card':'اطلب بطاقة جديدة','Close':'إغلاق','Delete':'حذف','Number pad':'لوحة الأرقام','User':'المستخدم','Prototype controls':'إعدادات النموذج'
+'Back':'رجوع','How is the interest rate set?':'كيف يتحدد العائد؟','Your interest rate is based on the auction average set through the Central Bank of Egypt (CBE). The CBE announces this average after each auction.':'يُحتسب العائد على أساس متوسط العطاء من خلال البنك المركزي المصري، ويُعلن البنك المركزي عن متوسط العطاء بعد انتهاء كل عطاء.','Insufficient balance.':'لا يوجد رصيد كافٍ.','Cards':'البطاقات','Offers':'العروض','View all':'عرض الكل','Apply for new card':'اطلب بطاقة جديدة','Close':'إغلاق','Delete':'حذف','Number pad':'لوحة الأرقام','User':'المستخدم','Prototype controls':'إعدادات النموذج'
 };
 const AR_M=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const EN_M=['January','February','March','April','May','June','July','August','September','October','November','December'];
