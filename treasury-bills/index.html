@@ -250,7 +250,11 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .kbq::-webkit-scrollbar{display:none}
 .kb .kbq button{flex:0 0 auto;min-width:96px;padding:0 10px;scroll-snap-align:start}
 [dir=rtl] .kbq{direction:rtl}
-.chip[aria-pressed=true]{background:#1a1a1a!important;border:1px solid #1a1a1a!important;color:#fff!important;font-weight:600}</style>
+.chip[aria-pressed=true]{background:#1a1a1a!important;border:1px solid #1a1a1a!important;color:#fff!important;font-weight:600}
+.fld.err,.fld.err.focus{border:2px solid #c3343f!important}
+.hint.err{color:#c3343f!important;font-weight:600;display:flex;align-items:center;gap:6px}
+.hint .eico{flex:none}
+</style>
 </head>
 <body>
 <div class="proto" aria-label="Prototype controls">
@@ -366,8 +370,8 @@ function about(){const I={bank:'<svg width="22" height="22" viewBox="0 0 24 24" 
   <p class="adesc" style="font-size:12.5px;margin-top:12px">Requests sent after the cut-off join the next auction. Public holidays can change these dates.</p></div>
   <div class="foot"><button class="btn" data-act="back">Done</button></div>`}
 function faceCheck(){const v=+String(S.face).replace(/\D/g,'');if(!v)return {v:0,ok:false,msg:'',err:false};
-  if(v<MIN)return {v,ok:false,msg:'The minimum is 25,000 EGP.',err:true};
-  if(v%MIN)return {v,ok:false,msg:`Use multiples of 25,000, like ${money(Math.floor(v/MIN)*MIN||MIN)} or ${money(Math.ceil(v/MIN)*MIN)}.`,err:true};
+  if(v<MIN)return {v,ok:false,msg:'Enter 25,000 or multiples of it only.',err:true};
+  if(v%MIN)return {v,ok:false,msg:'Enter 25,000 or multiples of it only.',err:true};
   return {v,ok:true,msg:'',err:false}}
 function buy(){return `${bar('Primary Market')}<div class="body" id="bbody">
   <h2>Buy Treasury bills</h2>
@@ -381,7 +385,7 @@ function buy(){return `${bar('Primary Market')}<div class="body" id="bbody">
   <div class="kb" id="kb" aria-label="Number pad">${['1','2','3','4','5','6','7','8','9','','0','del'].map(k=>{if(k==='')return '<span aria-hidden="true"></span>';const L={2:'ABC',3:'DEF',4:'GHI',5:'JKL',6:'MNO',7:'PQRS',8:'TUV',9:'WXYZ'}[k]||'';const fn=k==='del'||k==='000';return `<button data-act="key:${k}" class="${fn?'kbfn':''}" aria-label="${k==='del'?'Delete':k}">${k==='del'?'<svg width="26" height="20" viewBox="0 0 26 20" fill="none" stroke="#111" stroke-width="1.7" stroke-linejoin="round"><path d="M8 2h15a1.5 1.5 0 0 1 1.5 1.5v13A1.5 1.5 0 0 1 23 18H8l-6.5-8L8 2Z"/><path d="M12.5 6.5l7 7M19.5 6.5l-7 7" stroke-linecap="round"/></svg>':k}${L?`<small>${L}</small>`:''}</button>`}).join('')}<button class="kbdone" data-act="kbDone">Done</button><div class="kbq">${Array.from({length:10},(_,i)=>(i+1)*25000).map(v=>`<button data-act="quick:${v}">${money(v)}</button>`).join('')}</div></div>`}
 function updBuy(){const f=faceCheck(),inp=scr.querySelector('#face');if(!inp)return;
   if(document.activeElement!==inp||inp.value.replace(/\D/g,'')!==S.face)inp.value=S.face?money(+S.face):'';
-  const se=f.err&&S.showErr;const hnt=scr.querySelector('#fhint');hnt.textContent=se?f.msg:'Minimum EGP 25,000 or a multiple of it.';hnt.classList.toggle('err',se);const fl=scr.querySelector('#ffld');if(se&&!fl.classList.contains('err')){fl.classList.add('err')}else if(!se)fl.classList.remove('err');
+  const se=f.err&&S.showErr;const hnt=scr.querySelector('#fhint');if(se){hnt.innerHTML='<svg class="eico" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6" stroke-linecap="round"/><circle cx="12" cy="16.6" r="1.1" fill="currentColor" stroke="none"/></svg><span></span>';hnt.lastChild.textContent=f.msg}else hnt.textContent='Minimum EGP 25,000 or a multiple of it.';hnt.classList.toggle('err',se);const fl=scr.querySelector('#ffld');if(se&&!fl.classList.contains('err')){fl.classList.add('err')}else if(!se)fl.classList.remove('err');
   scr.querySelector('#ffld').classList.toggle('focus',S.kb);
   const showMat=f.ok;const wasHidden=scr.querySelector('#matSec').hidden;scr.querySelector('#matSec').hidden=!showMat;
   scr.querySelectorAll('.mat').forEach(m=>{const on=m.dataset.act==='days:'+S.days;m.setAttribute('aria-checked',on);m.setAttribute('aria-pressed',on)});
@@ -515,7 +519,7 @@ const AR={
 'Invest and track your bills':'استثمر في أذون الخزانة','in one place':'وتابعها في مكان واحد','Explore':'استكشف',
 'Buy Treasury Bills from the primary market and earn returns at maturity, with terms to suit your goals.':'اشترِ أذون الخزانة من السوق الأولي واحصل على عائدك في تاريخ الاستحقاق، بمدد تناسب أهدافك.',
 'Short-term investment':'استثمار قصير الأجل','Flexible terms – choose your maturity':'مدد مرنة – اختر مدة الاستحقاق','Government-backed – secure investment':'بضمان الحكومة – استثمار آمن',
-'Unified code':'الكود الموحد','Unified code copied.':'تم نسخ الكود الموحد.','Buy':'شراء','Continue':'متابعة','Done':'تم','Got it':'حسنًا',
+'Unified code':'الكود الموحد','Unified code copied.':'تم نسخ الكود الموحد.','Buy':'شراء','Continue':'متابعة','Done':'تم','Got it':'تم',
 'About the primary market':'عن السوق الأولي','What is the primary market?':'ما هو السوق الأولي؟',
 'You buy new Treasury Bills straight from the government auction, run by the Central Bank of Egypt (CBE). Auctions happen every week.':'تشتري أذون خزانة جديدة مباشرةً من العطاء الحكومي الذي يديره البنك المركزي المصري، وتُطرح العطاءات كل أسبوع.',
 'Key facts':'معلومات أساسية','Minimum, in multiples of 25,000':'الحد الأدنى، بمضاعفات 25,000','3 to 12 months':'من 3 إلى 12 شهرًا','91, 182, 273 or 364 days':'91 أو 182 أو 273 أو 364 يومًا',
@@ -524,7 +528,7 @@ const AR={
 '3 or 9 months':'3 أو 9 أشهر','6 or 12 months':'6 أو 12 شهرًا','Next Tuesday':'الثلاثاء التالي',
 'Requests sent after the cut-off join the next auction. Public holidays can change these dates.':'الطلبات المقدَّمة بعد آخر موعد تدخل العطاء التالي، وقد تتغير المواعيد في العطلات الرسمية.',
 'Buy Treasury bills':'شراء أذون الخزانة','Enter face value':'أدخل القيمة الاسمية','Amount':'المبلغ',
-'Minimum EGP 25,000 or a multiple of it.':'الحد الأدنى EGP 25,000 أو مضاعفاتها.','The minimum is 25,000 EGP.':'الحد الأدنى EGP 25,000.',
+'Minimum EGP 25,000 or a multiple of it.':'الحد الأدنى EGP 25,000 أو مضاعفاتها.','The minimum is 25,000 EGP.':'الحد الأدنى EGP 25,000.','Enter 25,000 or multiples of it only.':'أدخل 25,000 ومضاعفاتها فقط',
 'Select maturity period':'اختر مدة الاستحقاق','Days':'يوم','Execution is expected on':'من المتوقع التنفيذ يوم','Maturity date':'تاريخ الاستحقاق',
 'Interest rate is determined by the CBE auction average.':'يُحدَّد العائد وفقًا لمتوسط عائد العطاء المعلن من البنك المركزي المصري.',
 'What is the face value?':'ما هي القيمة الاسمية؟',
