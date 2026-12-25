@@ -236,9 +236,9 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .kb .kbq button{background:none!important;box-shadow:none!important;min-height:34px;font-size:16px;font-weight:500;color:#1a1a1a;border-radius:10px}
 .kb .kbq button:active{background:rgba(0,0,0,.06)!important}
 .card.rows,.card.acc,#screen .body>.card{border:1px solid #e6e6e6}
-.acard{position:relative;border:1px solid #e6e6e6;box-shadow:none;padding-inline-end:48px}
-.acard.sel{border:3px solid var(--green);padding:12px 46px 12px 14px}
-[dir=rtl] .acard.sel{padding:12px 14px 12px 46px}
+.acard{position:relative;border:1px solid #e6e6e6;box-shadow:none}
+.acard.sel{border:3px solid var(--green);padding:12px 14px}
+
 .acard .an{color:#1a1a1a}
 .acheck{position:absolute;inset-inline-end:14px;top:50%;width:24px;height:24px;margin-top:-12px;border-radius:12px;border:1.5px solid #cfcfcf;display:grid;place-items:center;background:#fff}
 .acheck svg{width:14px;height:14px;opacity:0}
@@ -468,7 +468,7 @@ document.getElementById('phone').addEventListener('click',e=>{const b=e.target.c
   <button class="btn" data-act="close" style="margin-top:20px">Got it</button>`)}
   else if(a==='kbOpen'){if(!S.kb){S.kb=true;updBuy()}}
   else if(a==='toReview'){if(faceCheck().ok)go('review')}
-  else if(a==='accs'){const c=calc();openSheet(`<h3 style="margin:8px 0 18px;text-align:center;font-size:18px">Deduct amount from</h3><button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><div style="display:grid;gap:12px">${Object.entries(S.accs).map(([k,x],i)=>{const av=avail(k),ok=av>=c.total,sel=k===S.acc;return `<button style="--i:${i+1}" class="acard${sel?' sel':''}" data-act="pick:${k}" ${ok?'':'disabled'} aria-pressed="${sel}"><span class="acheck" aria-hidden="true">${ICO.check}</span><span class="an">${x.name}</span><span>Account number: ${x.no}</span><span class="ab"><span>EGP</span> <b>${money(av)}</b></span>${ok?'':`<span class="small">Not enough balance for ${money2(c.total)} EGP</span>`}</button>`}).join('')}</div>`)}
+  else if(a==='accs'){const c=calc();openSheet(`<h3 style="margin:8px 0 18px;text-align:center;font-size:18px">Deduct amount from</h3><button class="ib x" data-act="close" aria-label="Close">${ICO.x}</button><div style="display:grid;gap:12px">${Object.entries(S.accs).map(([k,x],i)=>{const av=avail(k),ok=av>=c.total,sel=k===S.acc;return `<button style="--i:${i+1}" class="acard${sel?' sel':''}" data-act="pick:${k}" ${ok?'':'disabled'} aria-pressed="${sel}"><span class="an">${x.name}</span><span>Account number: ${x.no}</span><span class="ab"><span>EGP</span> <b>${money(av)}</b></span>${ok?'':`<span class="small">Not enough balance for ${money2(c.total)} EGP</span>`}</button>`}).join('')}</div>`)}
   else if(a==='pick'){S.acc=arg;closeSheet();setTimeout(()=>render(),320)}
   else if(a==='close')closeSheet();
   else if(a==='submit'){const c=calc();if(c.total>avail(S.acc))return;const id=Math.max(0,...S.bills.map(b=>b.id))+1;
