@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark"><meta name="darkreader-lock"><meta name="format-detection" content="telephone=no, date=no, address=no, email=no"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#fafafa"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="T-Bills">
 <title>T-bills buy from primary · prototype</title>
 <meta name="claude:search" content="Clickable grayscale wireframe prototype of a mobile banking flow to buy Treasury Bills from the primary market, with real fee, date and balance calculations.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -508,14 +508,14 @@ document.getElementById('sbimg').src=IMG.top;syncNow();render();
   else{ptr.style.transform='translateY(-48px)';ptr.style.opacity=0}});}
 
 setInterval(()=>{if(!nowOverride){syncNow()}},30000);
-(function(){const phone=document.getElementById('phone');let x0=null,y0=0,dx=0,locked=false,on=false;
+(function(){const phone=document.getElementById('phone');let x0=null,y0=0,dx=0,locked=false,on=false,sg=1;
 phone.addEventListener('touchstart',e=>{const t=e.touches[0];const r=phone.getBoundingClientRect();
- if(stack.length<2||sw.classList.contains('show')||t.clientX-r.left>28){x0=null;return}x0=t.clientX;y0=t.clientY;dx=0;locked=false;on=false},{passive:true});
-phone.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];dx=t.clientX-x0;const dy=t.clientY-y0;
+ const rtl=LANG==='ar';sg=rtl?-1:1;const edge=rtl?r.right-t.clientX:t.clientX-r.left;if(stack.length<2||sw.classList.contains('show')||edge>28){x0=null;return}x0=t.clientX;y0=t.clientY;dx=0;locked=false;on=false},{passive:true});
+phone.addEventListener('touchmove',e=>{if(x0==null)return;const t=e.touches[0];dx=(t.clientX-x0)*sg;const dy=t.clientY-y0;
  if(!locked){if(Math.abs(dx)<8&&Math.abs(dy)<8)return;locked=true;on=dx>0&&Math.abs(dx)>Math.abs(dy);if(!on){x0=null;return}scr.style.transition='none'}
- if(on){e.preventDefault();scr.style.transform=`translateX(${Math.max(0,dx)}px)`;scr.style.boxShadow='-8px 0 24px rgba(0,0,0,.12)'}},{passive:false});
+ if(on){e.preventDefault();scr.style.transform=`translateX(${Math.max(0,dx)*sg}px)`;scr.style.boxShadow=`${-8*sg}px 0 24px rgba(0,0,0,.12)`}},{passive:false});
 phone.addEventListener('touchend',()=>{if(x0==null||!on){x0=null;return}x0=null;const w=phone.clientWidth;
- if(dx>w*0.3){scr.style.transition='transform .22s ease-out';scr.style.transform=`translateX(${w}px)`;setTimeout(()=>{scr.style.transition='';scr.style.transform='';scr.style.boxShadow='';navDir='fade';if(stack.length>1)stack.pop();render()},220)}
+ if(dx>w*0.3){scr.style.transition='transform .22s ease-out';scr.style.transform=`translateX(${w*sg}px)`;setTimeout(()=>{scr.style.transition='';scr.style.transform='';scr.style.boxShadow='';navDir='fade';if(stack.length>1)stack.pop();render()},220)}
  else{scr.style.transition='transform .25s cubic-bezier(.2,.8,.2,1)';scr.style.transform='';setTimeout(()=>{scr.style.transition='';scr.style.boxShadow=''},260)}});
 })();
 
