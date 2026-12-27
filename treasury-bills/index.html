@@ -260,12 +260,13 @@ h3{font-size:15px;margin:18px 0 10px;font-weight:600}
 .proto .seg{border:1px solid #dcdcdc!important;border-radius:12px!important;background:#f3f3f3}
 .proto .seg button{font-size:10.5px!important;min-height:20px!important;padding:1px 9px!important;background:transparent!important;color:#8a8a8a!important;border-radius:10px}
 .proto .seg button[aria-pressed=true]{background:#fff!important;color:#4a4a4a!important;box-shadow:0 1px 2px rgba(0,0,0,.08)}
-.cbel{display:inline;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:underline;color:#1a1a1a;margin:0}[dir=rtl] .cbel svg{transform:scaleX(-1)}:root{color-scheme:light dark}html{background:var(--bg)}button{color:inherit}#screen.ob,#screen.ob .appbar,#screen.ob .foot{background:#fff!important}#phone.obw{background:#fff!important}</style>
+.cbel{display:inline;align-items:center;gap:6px;font-size:13.5px;font-weight:600;text-decoration:underline;color:#1a1a1a;margin:0}[dir=rtl] .cbel svg{transform:scaleX(-1)}:root{color-scheme:light dark}html{background:var(--bg)}button{color:inherit}#screen.ob,#screen.ob .appbar,#screen.ob .foot{background:#fff!important}#phone.obw{background:#fff!important}/* proto bar: medium focus */.proto{height:34px!important;opacity:1!important;font-size:11.5px!important;gap:8px!important}.proto b{font-weight:600!important;color:#5c5c5c!important}.proto .seg{border:1px solid #cfcfcf!important;border-radius:14px!important;background:#ececec!important;padding:2px}.proto .seg button{font-size:11.5px!important;min-height:24px!important;padding:2px 11px!important;color:#5c5c5c!important;border-radius:12px;font-weight:500}.proto .seg button[aria-pressed=true]{background:#fff!important;color:#1a1a1a!important;font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.14)}.proto .lseg{direction:ltr!important}.proto .lseg button{min-width:34px;padding:2px 9px!important}</style>
 </head>
 <body>
 <div class="proto" aria-label="Prototype controls">
   <b>Prototype</b>
   <div class="seg" role="group" aria-label="User"><button id="uNew" aria-pressed="true">New user</button><button id="uOld" aria-pressed="false">Has bills</button></div>
+  <div class="seg lseg" role="group" aria-label="Language" translate="no"><button id="lEn" aria-pressed="true" lang="en">EN</button><button id="lAr" aria-pressed="false" lang="en">AR</button></div>
 </div>
 <div class="stage"><div class="phone" id="phone">
   <img id="sbimg" alt="" style="display:block;width:100%;flex:none">
@@ -609,11 +610,13 @@ function arObserve(){
   arObs.observe(ph,{childList:true,subtree:true,characterData:true});
 }
 function applyDir(){const ph=document.getElementById('phone');const ar=LANG==='ar';ph.setAttribute('dir',ar?'rtl':'ltr');ph.setAttribute('lang',ar?'ar':'en');document.documentElement.lang=ar?'ar':'en'}
-function setLang(l){LANG=l;try{const u=new URL(location.href);if(l==='ar')u.searchParams.set('lang','ar');else u.searchParams.delete('lang');history.replaceState(null,'',u.href)}catch(e){}
+function setLang(l){LANG=l;syncLangSeg();try{const u=new URL(location.href);if(l==='ar')u.searchParams.set('lang','ar');else u.searchParams.delete('lang');history.replaceState(null,'',u.href)}catch(e){}
   if(l==='en'){const pr=document.querySelector('.proto');if(pr){pr.querySelector('b').textContent='Prototype';pr.setAttribute('aria-label','Prototype controls');pr.querySelector('.seg').setAttribute('aria-label','User');pr.querySelector('#uNew').textContent='New user';pr.querySelector('#uOld').textContent='Has bills'}}
   applyDir();navDir='fade';render();if(l==='ar'){arBusy=true;arFix(document.getElementById('phone'));arObs.takeRecords();arBusy=false}}
 var LANG='en';try{LANG=new URL(location.href).searchParams.get('lang')==='ar'?'ar':'en'}catch(e){LANG='en'}
-arObserve();applyDir();if(LANG==='ar'){render();arBusy=true;arFix(document.getElementById('phone'));arObs.takeRecords();arBusy=false}
+function syncLangSeg(){const e=document.getElementById('lEn'),a=document.getElementById('lAr');if(e){e.setAttribute('aria-pressed',LANG!=='ar');a.setAttribute('aria-pressed',LANG==='ar')}}
+document.getElementById('lEn').onclick=()=>{if(LANG!=='en')setLang('en')};document.getElementById('lAr').onclick=()=>{if(LANG!=='ar')setLang('ar')};
+syncLangSeg();arObserve();applyDir();if(LANG==='ar'){render();arBusy=true;arFix(document.getElementById('phone'));arObs.takeRecords();arBusy=false}
 
 
 function bindCarousels(){document.querySelectorAll('.hsc').forEach(sc=>{if(sc._b)return;sc._b=1;const dots=sc.parentElement.querySelectorAll('.dots i');
