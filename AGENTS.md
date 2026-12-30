@@ -6,10 +6,11 @@ This repo is the only source of truth. Nothing may live only on one machine: eve
 
 | Path | Contents | Live link |
 |---|---|---|
-| `treasury-bills/` | Treasury Bills mobile prototype, English and Arabic (`?lang=ar`) | `https://amrmehanna.github.io/<repo name>/treasury-bills/` |
-| `treasury-bills-admin/` | Treasury Bills admin portal: maker, checker, history | `https://amrmehanna.github.io/<repo name>/treasury-bills-admin/` |
-| `treasury-bills-tools/` | Visual check, publish script, `reference/` images of every screen | |
+| `mobile/` | Treasury Bills mobile prototype, English and Arabic (`?lang=ar`) | `https://amrmehanna.github.io/treasury-bills/mobile/` |
+| `admin/` | Treasury Bills admin portal: maker, checker, history | `https://amrmehanna.github.io/treasury-bills/admin/` |
+| `tools/` | Visual check, publish script, `reference/` images of every screen | |
 | `index.html` | Forwards the root link to the mobile prototype | |
+| `404.html` | Forwards links with the old folder names to `mobile/` and `admin/` | |
 
 ## Design rules
 
@@ -23,7 +24,7 @@ This repo is the only source of truth. Nothing may live only on one machine: eve
 
 1. `git checkout main && git pull` before you edit. Other tools also push to this repo.
 2. Make the change.
-3. In `treasury-bills-tools/`: `npm install` and `npx playwright install chromium` (first time only), then `npm run check`. It compares your copy with the published version and marks each screen `same` or `CHANGED`. Only screens the request affects may be `CHANGED`.
+3. In `tools/`: `npm install` and `npx playwright install chromium` (first time only), then `npm run check`. It compares your copy with the published version and marks each screen `same` or `CHANGED`. Only screens the request affects may be `CHANGED`.
 4. If a screen you did not mean to change is marked `CHANGED`, fix it first. Do not publish it.
 5. Publish right away, without waiting for approval: `npm run reference`, commit everything on `main` with a clear message, then `npm run publish-live`. It pushes `main` and updates `gh-pages`, which serves the live links. Never force push. If a push is refused, pull, keep the other changes, run the check again and publish.
    Ask the user first only when the request is unclear or deletes a screen.
