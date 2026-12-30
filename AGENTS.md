@@ -1,0 +1,29 @@
+# Rules for working in this repo
+
+This repo is the only source of truth. Nothing may live only on one machine: every approved change is committed and published from here.
+
+## What is here
+
+| Path | Contents | Live link |
+|---|---|---|
+| `treasury-bills/` | Treasury Bills mobile prototype, English and Arabic (`?lang=ar`) | https://amrmehanna.github.io/home-finance-prototype/treasury-bills/ |
+| `treasury-bills-admin/` | Treasury Bills admin portal: maker, checker, history | https://amrmehanna.github.io/home-finance-prototype/treasury-bills-admin/ |
+| `treasury-bills-tools/` | Visual check, publish script, `reference/` images of every screen | |
+| `index.html`, `old.html`, `tools/` | Home Finance, a different prototype. Do not touch it for Treasury Bills work. | |
+
+## Design rules
+
+1. The screens are the approved design. Change only what the user asked for, in place. Do not redraw, rewrite, restyle or convert them to another framework.
+2. Use the icon, illustration and font files in the `assets/` and `fonts/` folders. Do not make your own versions. If text shows in Segoe UI, Arial or Roboto, a font path is broken.
+3. Apply every mobile change in both English and Arabic (RTL).
+4. Keep the `data-act` attributes and `id`s. The screens and the check use them.
+5. "EGP" stays in Latin letters, before the amount, with Latin digits, in both languages.
+
+## Steps for every update
+
+1. `git checkout main && git pull` before you edit. Other tools also push to this repo.
+2. Make the change.
+3. In `treasury-bills-tools/`: `npm install` and `npx playwright install chromium` (first time only), then `npm run check`. It compares your copy with the published version and marks each screen `same` or `CHANGED`. Only screens the request affects may be `CHANGED`.
+4. Show the user the result and wait for their OK.
+5. After the OK: `npm run reference`, commit everything on `main` with a clear message, then `npm run publish-live`. It pushes `main` and updates `gh-pages`, which serves the live links. Never force push.
+6. Open the live link and confirm the change is there.

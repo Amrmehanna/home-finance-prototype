@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>T-bills admin prototype</title>
+<meta name="claude:search" content="Clickable black and white wireframe prototype of a bank admin page for managing Treasury Bills primary market auctions. A maker edits each maturity's next cut-off day inline with a calendar, the execution day updates automatically, auctions are switched on or off in a compact grid, and a checker approves or rejects changes in place. Plain dashboard look with a sidebar and tables.">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light;--bg:#f3f3f5;--ink:#1a1a1a;--mute:#6b6b6b;--line:#e3e3e3;--soft:#f6f6f6;--wait:#fff4e0;--waitInk:#7a5200}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+button,select,textarea{font:inherit;color:#1a1a1a;-webkit-text-fill-color:currentColor}
+button{cursor:pointer}
+button:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.proto{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px 20px;border-bottom:1px dashed #9a9a9a;background:#fff;font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--ink);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:6px 12px;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+.ghost{border:1px solid #bbb;background:#fff;border-radius:6px;padding:6px 12px;min-height:36px}
+.mute{color:var(--mute)}
+</style>
+<div class="proto" aria-label="Prototype controls">
+  <b>Prototype</b><span class="mute">View as</span>
+  <div class="seg" role="group" aria-label="Role"><button id="as_h" aria-pressed="true">Maker · Hagar</button><button id="as_o" aria-pressed="false">Checker · Omar</button></div>
+  <span class="mute">Now: Mon 14/12/2026, 10:30 AM</span>
+    <button class="ghost" id="resetDemo">Reset demo</button>
+</div>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;height:72px;padding:0 28px;background:#fff;border-bottom:1px solid var(--line)}
+.logo{border:1px dashed #999;border-radius:4px;padding:8px 22px;font-size:12px;font-weight:600;color:#777}
+.user{display:flex;gap:20px;align-items:center;font-size:14px;font-weight:500}
+.user span+span{border-left:1px solid var(--line);padding-left:20px;text-decoration:underline;font-weight:400}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 130px)}
+nav{background:#fff;border-right:1px solid var(--line);padding-top:12px}
+nav a{display:flex;gap:10px;align-items:center;padding:14px 20px;color:#555;text-decoration:none}
+nav a.on{background:var(--soft);color:var(--ink);font-weight:600;box-shadow:inset 4px 0 0 var(--ink)}
+nav a.sub{padding:8px 20px 8px 50px;font-weight:600;color:var(--ink)}
+nav .new{font-size:10px;border:1px solid var(--ink);border-radius:4px;padding:0 5px}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}nav{display:none}}
+</style>
+<header class="top"><img src="assets/banque-misr-logo.png" alt="Banque Misr" style="height:44px;width:auto;display:block"><div class="user"><span id="userName">HAGAR ELKAMASH</span><span>Logout</span></div></header>
+<div class="shell">
+<nav aria-label="Main">
+    <a href="#" class="on">Treasury Bills</a><a href="#" class="sub">Primary market</a>
+</nav>
+
+<style>
+main{padding:22px 26px 60px;display:grid;gap:16px;align-content:start}
+h1{font-size:26px;line-height:1.1;margin:0;font-weight:600}
+.crumb{font-size:13px;color:var(--mute)}
+.card{background:#fff;border:1px solid var(--line);border-radius:8px}
+.card>.hd{padding:16px 24px;border-bottom:1px solid var(--line)}
+.hd h2{margin:0;font-size:16px;font-weight:600}
+.hd p{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.banner{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;background:var(--wait);border-radius:8px;padding:12px 18px;color:var(--waitInk);font-weight:500}
+.btn{border:1px solid var(--ink);background:#fff;border-radius:6px;padding:3px 10px;min-height:30px;font-size:12px;font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--ink);color:#fff}
+.btn.link{border:0;background:none;text-decoration:underline;padding:5px 4px}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:10px 24px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:14px 24px;border-bottom:1px solid #efefef;vertical-align:middle}
+th:last-child,td:last-child{padding-right:24px}
+th:first-child,td:first-child{padding-left:24px}
+tr:last-child td{border-bottom:0}
+tr.editing td{background:#fafafa}
+.small{font-size:12px;color:var(--mute)}
+.old{text-decoration:line-through;color:#999}
+.auto{font-size:11px;color:var(--mute);border:1px solid #ccc;border-radius:4px;padding:0 5px;margin-left:6px}
+.wait{display:inline-block;background:var(--wait);color:var(--waitInk);border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600;white-space:nowrap}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:flex-end}
+.field{display:inline-flex;gap:10px;align-items:center;justify-content:space-between;min-width:190px;min-height:40px;border:1px solid #999;border-radius:6px;background:#fff;padding:4px 12px;font-weight:400}
+.field.chg{border:2px solid var(--ink);font-weight:600}
+.field:disabled{opacity:.5;cursor:default}
+.mh button:disabled{opacity:.25;cursor:not-allowed}
+.field::after{content:"";width:14px;height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231a1a1a' stroke-width='2'%3E%3Crect x='4' y='5' width='16' height='16' rx='2'/%3E%3Cpath d='M16 3v4M8 3v4M4 11h16'/%3E%3C/svg%3E") no-repeat center/contain}
+.scroll{overflow-x:auto}
+</style>
+<main>
+  <div><div class="crumb">Treasury Bills / Primary market</div><h1>Primary market</h1></div>
+  <div id="view"></div>
+</main>
+</div>
+
+<style>
+.grid td,.grid th{text-align:center;padding-inline:8px}
+.grid td:first-child,.grid th:first-child{text-align:left;padding-left:24px}
+.tg{position:relative;width:44px;height:26px;border-radius:13px;border:1px solid var(--ink);background:#fff;padding:0;vertical-align:middle}
+.tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--ink);transition:left .15s}
+.tg[aria-checked=true]{background:var(--ink)}
+.tg[aria-checked=true]::after{left:21px;background:#fff}
+.tg.pend{border-style:dashed;background:var(--wait)}
+.tg.pend::after{background:var(--waitInk)}
+.tg:disabled{cursor:default}
+.bar{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px 24px;min-height:62px}
+.bar .lab{font-size:14px;color:var(--mute);margin-right:4px}
+.bar .t{font-size:16px;font-weight:600}
+.bar .arw2{font-size:15px;color:var(--mute)}
+.bar .nt{font-size:13px;color:var(--mute);margin-right:4px}
+.pop{position:fixed;z-index:12;background:#fff;border:1px solid #999;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.18);padding:14px;width:320px;display:none}
+.pop.show{display:block}
+.pop .mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:600}
+.pop .mh button{border:0;background:none;min-width:40px;min-height:40px;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;text-align:center}
+.cal .dw{font-size:11px;color:var(--mute);font-weight:600;padding:4px 0}
+.cal button{border:0;background:none;height:38px;border-radius:19px;font-size:14px}
+.cal button:hover:not(:disabled){background:var(--soft)}
+.cal button:disabled{color:#c8c8c8;cursor:not-allowed}
+.cal .cur{box-shadow:inset 0 0 0 1px #aaa}
+.cal .sel{background:var(--ink)!important;color:#fff}
+.pop .leg{font-size:11px;color:var(--mute);margin-top:8px;line-height:1.4}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.4);display:none;place-items:center;padding:16px;z-index:10}
+.ov.show{display:grid}
+.modal{background:#fff;border-radius:12px;width:min(480px,100%);padding:22px;display:grid;gap:14px;max-height:92vh;overflow:auto}
+.modal h2{margin:0;font-size:19px;font-weight:600}
+.modal p{margin:0;font-size:14px;color:#444}
+.modal .btn{min-height:42px;padding:8px 18px;font-size:14px}
+select{font-size:16px;font-weight:500;min-height:44px;min-width:76px;border:1px solid #999;border-radius:6px;padding:4px 30px 4px 12px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231a1a1a' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat right 10px center;-webkit-appearance:none;appearance:none}
+.num{width:64px;min-height:44px;font-size:16px;font-weight:500;text-align:center;border:1px solid #999;border-radius:6px;background:#fff;color:#1a1a1a;-webkit-text-fill-color:#1a1a1a}
+textarea{font-size:16px;border:1px solid #999;border-radius:6px;padding:8px;min-height:70px;width:100%;background:#fff}
+.hdx{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.sw{border:0;background:none;color:#b5b5b5;-webkit-text-fill-color:#b5b5b5;font-size:15px;min-width:28px;min-height:28px;border-radius:6px;opacity:.6}
+.sw:hover,.sw:focus-visible{opacity:1;background:var(--soft)}
+.pill{display:inline-block;border-radius:4px;padding:1px 8px;font-size:12px;font-weight:600;border:1px solid var(--ink)}
+.pill.off{background:var(--ink);color:#fff;-webkit-text-fill-color:#fff}
+.chks{display:grid;gap:6px}
+.tabs{display:flex;gap:28px;border-bottom:1px solid #d8d8d8}
+.tab{border:0;background:none;padding:4px 0 8px;font:600 15px Barlow,sans-serif;color:#7a7a7a;-webkit-text-fill-color:#7a7a7a;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tab[aria-selected=true]{color:#1a1a1a;-webkit-text-fill-color:#1a1a1a;border-bottom-color:#1a1a1a}
+.banner.gray{background:#ececec;color:#1a1a1a}
+.wait.out{background:#fff;border:1px solid #8a8a8a;color:#333}
+.st{font-size:13px}
+.tbig{font-size:16px;font-weight:600}
+.hdx{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.cal .exd{outline:1px dashed #888;outline-offset:-3px}
+.fl{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{border:1px solid #bbb;background:#fff;border-radius:16px;padding:6px 14px;font:500 13px Barlow,sans-serif;color:#333;-webkit-text-fill-color:#333;cursor:pointer}
+.fchip[aria-pressed=true]{background:#1a1a1a;border-color:#1a1a1a;color:#fff;-webkit-text-fill-color:#fff}
+.rads{border:0;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rads legend{margin-bottom:6px}
+.rad{display:flex;gap:10px;align-items:flex-start;border:1px solid #ccc;border-radius:6px;padding:10px 12px;cursor:pointer}
+.rad span{display:grid;gap:2px;font-size:14px}
+.rad input{accent-color:#1a1a1a;margin-top:3px;width:16px;height:16px}
+.rad:has(input:checked){border:1.5px solid #1a1a1a}
+.swr{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;border:1px solid #ccc;border-radius:6px;padding:6px 12px;font-size:14px;font-weight:500}
+.swr.chg{border:1.5px solid #1a1a1a}
+.swr.dis{opacity:.45}
+
+.dd{position:relative}
+.ddb{width:100%;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border:1px solid #999;border-radius:6px;background:#fff;color:#1a1a1a;-webkit-text-fill-color:#1a1a1a;font:500 16px Barlow,sans-serif;cursor:pointer}
+.ddb.open{border:2px solid #1a1a1a}
+.ddb .ph{color:#8a8a8a;-webkit-text-fill-color:#8a8a8a;font-weight:400}
+.ddb .car{display:inline-block;transform:rotate(180deg);font-size:14px}.ddb.open .car{transform:none}
+.ddl{margin-top:6px;border:1px solid #bdbdbd;border-radius:8px;padding:6px;background:#fff;box-shadow:0 10px 24px rgba(0,0,0,.14)}
+.ddg{font-size:11px;font-weight:600;color:#7a7a7a;padding:8px 10px 4px}
+.ddo{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;padding:8px 10px;border:0;border-radius:6px;background:transparent;cursor:pointer;font:inherit;color:#1a1a1a;-webkit-text-fill-color:#1a1a1a}
+.ddo>span:first-child{display:grid;gap:2px}.ddo b{font-size:15px;font-weight:600}
+.ddo:hover:not([disabled]),.ddo:focus-visible,.ddo.on{background:#efefef;outline:none}
+.ddo[disabled]{opacity:.45;cursor:not-allowed}
+.ddt{font-size:11px;border:1px solid #bbb;border-radius:4px;padding:0 6px;color:#666;-webkit-text-fill-color:#666}
+.btn.pri:disabled{opacity:.4;cursor:not-allowed}
+
+.dur{border:0;padding:0;margin:0;display:grid;gap:8px}
+.dur legend{font-weight:600;font-size:14px;margin-bottom:6px}
+.rad{display:flex;gap:10px;align-items:center;min-height:40px;border:1px solid #ccc;border-radius:6px;padding:6px 12px;font-size:14px;cursor:pointer}
+.rad input{-webkit-appearance:none;appearance:none;margin:0;width:18px;height:18px;flex:none;border:1.5px solid #1a1a1a;border-radius:50%;background:#fff}
+.rad input:checked{box-shadow:inset 0 0 0 4px #fff;background:#1a1a1a}
+.trow{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-end}
+.flab{display:block;font-weight:600;font-size:13px;margin-bottom:6px}
+.sum{background:var(--soft);border-radius:8px;padding:10px 12px;font-size:14px}
+.qk{display:flex;gap:8px;flex-wrap:wrap}
+.dte{font:inherit;font-size:16px;min-height:44px;border:1px solid #999;border-radius:6px;padding:4px 10px;background:#fff;color:#1a1a1a;-webkit-text-fill-color:#1a1a1a;color-scheme:light}
+.chg{display:inline-flex;align-items:center;gap:8px}
+.chg .pill:first-child{opacity:.45}
+.arw{font-weight:600}
+.chgt{border:1px solid var(--line);border-radius:8px;padding:2px 14px}
+.chgt>div{display:flex;gap:12px;padding:9px 0;border-bottom:1px solid #f0f0f0;font-size:14px;flex-wrap:wrap}
+.chgt>div:last-child{border:0}
+.chgt>div>span:first-child{width:110px;color:var(--mute);flex:none}
+.chk{display:flex;gap:10px;align-items:center;min-height:40px;border:1px solid #ccc;border-radius:6px;padding:6px 12px;font-size:14px;cursor:pointer}
+.chk input{-webkit-appearance:none;appearance:none;margin:0;width:18px;height:18px;flex:none;border:1.5px solid #1a1a1a;border-radius:4px;background:#fff;cursor:pointer}
+.chk input:checked{background:#1a1a1a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12l5 5L20 7'/%3E%3C/svg%3E") no-repeat center/13px}
+.chk input:disabled{border-color:#c8c8c8;background:#f4f4f4;cursor:not-allowed}
+.chk.dis{color:#aaa;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:12px 18px;font-size:14px;z-index:20;display:none;max-width:90vw}
+.toast.show{display:block}
+.acts{flex-wrap:nowrap}
+td .small,td b,td .wait{white-space:nowrap}
+td{padding-left:16px;padding-right:16px}th{padding-left:16px;padding-right:16px}
+</style>
+<div class="pop" id="pop" role="dialog" aria-label="Pick a cut-off day"></div>
+<div class="ov" id="ov"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const today=new Date(2026,11,14);let clock=630;
+const MATS=[{k:'3',l:'3 months',dow:4},{k:'6',l:'6 months',dow:3},{k:'9',l:'9 months',dow:4},{k:'12',l:'12 months',dow:3}];
+const DN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const USERS={h:{n:'Hagar Elkamash',r:'maker'},o:{n:'Omar Khaled',r:'checker'}};
+const p2=n=>String(n).padStart(2,'0');
+const dmy=d=>`${DN[d.getDay()]} ${p2(d.getDate())}/${p2(d.getMonth()+1)}/${d.getFullYear()}`;
+const dm=d=>`${DN[d.getDay()]} ${p2(d.getDate())}/${p2(d.getMonth()+1)}`;
+const k8=d=>`${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}`;
+const fromK8=s=>new Date(+s.slice(0,4),+s.slice(4,6)-1,+s.slice(6));
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const execOf=c=>{let x=addD(c,1);while(x.getDay()!==2)x=addD(x,1);return x};
+const iso=d=>`${d.getFullYear()}-${p2(d.getMonth()+1)}-${p2(d.getDate())}`;
+const pd=v=>{if(!v)return null;const [y,m,d]=v.split('-').map(Number);return new Date(y,m-1,d)};
+const t12=m=>{const h=Math.floor(m/60);return `${p2(((h+11)%12)+1)}:${p2(m%60)} ${h<12?'AM':'PM'}`};
+const EX=[new Date(2026,11,22),new Date(2026,11,29),new Date(2027,0,5),new Date(2027,0,12)];
+const stamp=()=>{clock+=2;return '14/12 · '+t12(clock)};
+const rng=r=>`${dm(r.start)} – ${dm(r.until)}`;
+let S;
+function nextDef(m){for(let i=0;i<14;i++){const x=addD(today,i);if(x.getDay()===m.dow&&(i>0||clock<S.time))return x}}
+const EXE=m=>execOf(nextDef(m));
+function seed(){
+  clock=630;S={u:'h',tab:'sched',filter:'All',time:840,cut:{},on:{},reqs:[],next:1,drafts:{},sched:null};
+  MATS.forEach(m=>S.cut[m.k]=nextDef(m));
+  const R=o=>S.reqs.push({id:S.next++,...o});const HG='Hagar Elkamash',SA=HG,OM='Omar Khaled';
+  R({type:'cut',k:'12',from:new Date(2026,11,9),to:new Date(2026,11,8),by:SA,at:'07/12 · 01:15 PM',status:'cancelled'});
+  R({type:'time',op:'new',from:840,to:780,start:new Date(2026,11,21),until:new Date(2026,11,28),by:HG,at:'11/12 · 11:40 AM',status:'approved',rby:OM,rat:'11/12 · 12:05 PM'});
+  S.sched={to:780,start:new Date(2026,11,21),until:new Date(2026,11,28),by:HG,at:'11/12 · 11:40 AM',rby:OM,rat:'11/12 · 12:05 PM'};
+  R({type:'on',k:'6',ex:'20261222',on:false,by:HG,at:'11/12 · 10:02 AM',status:'approved',rby:OM,rat:'11/12 · 10:30 AM'});S.on['20261222|6']=false;
+  R({type:'cut',k:'3',from:new Date(2026,11,17),to:new Date(2026,11,20),by:HG,at:'12/12 · 09:50 AM',status:'rejected',rby:OM,rat:'12/12 · 10:20 AM',seen:true});
+  R({type:'cut',k:'9',from:S.cut['9'],to:new Date(2026,11,21),by:HG,at:'14/12 · 09:10 AM',status:'pending'});
+  R({type:'on',k:'3',ex:'20261229',on:false,by:HG,at:'14/12 · 09:14 AM',status:'pending'});
+  R({type:'on',k:'12',ex:'20261229',on:false,by:HG,at:'14/12 · 09:14 AM',status:'pending'});
+  R({type:'on',k:'6',ex:'20261222',on:true,by:SA,at:'14/12 · 09:30 AM',status:'pending'});
+}
+seed();
+const me=()=>USERS[S.u].n,isMk=()=>USERS[S.u].r==='maker';
+const pend=()=>S.reqs.filter(r=>r.status==='pending');
+const pCut=k=>pend().find(r=>r.type==='cut'&&r.k===k);
+const pOn=(ex,k)=>pend().find(r=>r.type==='on'&&r.k===k&&r.ex===ex);
+const pTime=()=>pend().find(r=>r.type==='time');
+const isOn=(ex,k)=>S.on[ex+'|'+k]!==false;
+const mat=k=>MATS.find(x=>x.k===k);
+const view=document.getElementById('view');
+const WAIT='<span class="wait">Waiting approval</span>';
+const by=r=>r.by===me()?'':`<div class="small">by ${r.by} · ${r.at}</div>`;
+const rby=r=>`<div class="small">by ${r.rby} · ${r.rat}</div>`;
+const cancelB=r=>r.by===me()?`<button class="btn" data-cancel="${r.id}">Cancel</button>`:`<span class="small">Only ${r.by.split(' ')[0]} can cancel</span>`;
+const okNo=r=>`<button class="btn pri" data-ok="${r.id}">Approve</button><button class="btn" data-no="${r.id}">Reject</button>`;
+const dash='<span class="small">—</span>';
+const TH=(cols,ck)=>`<thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}${ck?'<th>Requested by</th><th>Date &amp; time</th>':''}<th style="text-align:right">Action</th></tr></thead>`;
+const RB=(r,ck)=>ck?`<td>${r?r.by:dash}</td><td>${r?r.at:dash}</td>`:'';
+
+function render(){
+  const mk=isMk(),P=pend();
+  document.getElementById('userName').textContent=me().toUpperCase();
+  ['h','o'].forEach(u=>document.getElementById('as_'+u).setAttribute('aria-pressed',S.u===u));
+  let h=`<div class="tabs" role="tablist"><button role="tab" class="tab" data-tab="sched" aria-selected="${S.tab==='sched'}">Auction schedule</button><button role="tab" class="tab" data-tab="hist" aria-selected="${S.tab==='hist'}">History</button></div>`;
+  if(S.tab==='hist'){view.innerHTML=`<div style="display:grid;gap:14px">${h}${histHtml()}</div>`;return}
+    if(!mk&&P.length)h+=`<div class="banner gray"><span>${P.length} change${P.length>1?'s are':' is'} waiting for your approval. Customers still see the current schedule.</span></div>`;
+  h+=cutHtml(mk)+aucHtml(mk)+timeHtml(mk);
+  view.innerHTML=`<div style="display:grid;gap:14px">${h}</div>`;
+}
+function lastAppr(f){return S.reqs.filter(r=>r.status==='approved'&&f(r)).pop()}
+function cutHtml(mk){const ck=!mk;
+  let h=`<section class="card"><div class="hd"><h2>Next cut-off days</h2><p>Change a cut-off day. The execution day stays the same.</p></div><div class="scroll"><table>${TH(['Maturity','Next cut-off day','Execution day','Status'],ck)}<tbody>`;
+  MATS.forEach(m=>{const c=S.cut[m.k],p=pCut(m.k),d=S.drafts[m.k],def=nextDef(m),dflt=k8(c)===k8(def);
+    const dsub=dflt?'Default · every '+(m.dow===4?'Thursday':'Wednesday'):'Changed · default '+dm(def);
+    const la=dflt?null:lastAppr(r=>r.type==='cut'&&r.k===m.k&&k8(r.to)===k8(c));
+    const rj=S.reqs.find(r=>r.type==='cut'&&r.k===m.k&&r.status==='rejected'&&!r.seen);
+    let cut,st=dash,act='',rr=null;
+    if(p){rr=p;cut=mk?`<button class="field" disabled>${dmy(p.to)}</button><div class="small">Current: ${dm(p.from)}</div>`:`<span class="old">${dm(p.from)}</span> → <b>${dmy(p.to)}</b>`;st=WAIT+(mk?by(p):'');act=mk?cancelB(p):okNo(p)}
+    else if(mk){const v=d||c;cut=`<button class="field${d?' chg':''}" data-fld="${m.k}" aria-haspopup="dialog" aria-label="${m.l} cut-off day, ${dmy(v)}">${dmy(v)}</button><div class="small">${d?'Current: '+dm(c):dsub}</div>`;
+      if(d){st='<span class="small">Not saved</span>';act=`<button class="btn pri" data-save="${m.k}">Save</button><button class="btn" data-undo="${m.k}">Cancel</button>`}
+      else if(la)st='<b class="st">Approved</b>'+rby(la)}
+    else{cut=`${dmy(c)}<div class="small">${dsub}</div>`;if(la){st='<b class="st">Approved</b>';rr=la}}
+    h+=`<tr><td><b>${m.l}</b></td><td>${cut}</td><td>${dmy(EXE(m))}</td><td>${st}</td>${RB(rr,ck)}<td><div class="acts">${act}</div></td></tr>`});
+  return h+`</tbody></table></div></section>`}
+function aucHtml(mk){const ck=!mk;const items=[];
+  EX.forEach(e=>{const ex=k8(e);MATS.forEach(m=>{const p=pOn(ex,m.k),on=isOn(ex,m.k);if(p||!on)items.push({e,ex,m,p,on})})});
+  const OFF='<span class="pill off">Off</span>',ON='<span class="pill">On</span>';
+  const rows=items.map(({e,ex,m,p})=>{let au,st,act='',rr=p;
+    if(p){au=`<span class="chg">${p.on?OFF:ON}<span class="arw">→</span>${p.on?ON:OFF}</span><div class="small" style="margin-top:4px">${p.on?'Turn back on':'Turn off'}</div>`;st=WAIT+(mk?by(p):'');act=mk?cancelB(p):okNo(p)}
+    else{const la=lastAppr(r=>r.type==='on'&&r.k===m.k&&r.ex===ex&&r.on===false);rr=la;au=OFF+`<div class="small" style="margin-top:4px">No auction</div>`;st='<b class="st">Approved</b>'+(mk&&la?rby(la):'');if(mk)act=`<button class="btn" data-tog="${ex}|${m.k}">Turn back on</button>`}
+    return `<tr><td>${dmy(e)}</td><td><b>${m.l}</b></td><td>${au}</td><td>${st}</td>${RB(rr,ck)}<td><div class="acts">${act}</div></td></tr>`}).join('');
+  return `<section class="card"><div class="hd hdx"><div><h2>Auctions per execution day</h2><p>Every auction is on by default. Turn one off, or back on.</p></div>${mk?`<button class="btn pri" id="offNew">Turn on / off</button>`:''}</div>
+  ${items.length?`<div class="scroll"><table>${TH(['Execution day','Maturity','Auction','Status'],ck)}<tbody>${rows}</tbody></table></div>`:`<div style="padding:16px 24px" class="small">Every auction is on for the coming weeks.</div>`}</section>`}
+function timeHtml(mk){const ck=!mk,pt=pTime(),sc=S.sched;const T=t=>`<span class="tbig">${t}</span>`;let row;
+  if(pt){let t,ap;
+    if(pt.op==='new'){t=`<span class="old">${t12(pt.from)}</span> → ${T(t12(pt.to))}`;ap=pt.until?`${pt.start?dm(pt.start):'Next working day'} – ${dm(pt.until)}<div class="small">Then back to ${t12(S.time)}</div>`:'From the next working day'}
+    else if(pt.op==='edit'){t=pt.prev.to!==pt.to?`<span class="old">${t12(pt.prev.to)}</span> → ${T(t12(pt.to))}`:T(t12(pt.to));ap=`<span class="old">${rng(pt.prev)}</span><div><b>${rng(pt)}</b></div>`}
+    else{t=`<span class="old tbig">${t12(pt.prev.to)}</span>`;ap=`<span class="old">${rng(pt.prev)}</span><div class="small">Reset · back to ${t12(S.time)}</div>`}
+    row=`<tr><td>${t}</td><td>${ap}</td><td>${WAIT}${mk?by(pt):''}</td>${RB(pt,ck)}<td><div class="acts">${mk?cancelB(pt):okNo(pt)}</div></td></tr>`}
+  else if(sc)row=`<tr><td>${T(t12(sc.to))}</td><td>${rng(sc)}<div class="small">Then back to ${t12(S.time)}</div></td><td><b class="st">Approved</b>${mk?rby(sc):''}</td>${RB(sc,ck)}<td></td></tr>`;
+  else row=`<tr><td>${T(t12(S.time))}</td><td>Every working day</td><td>${dash}</td>${RB(null,ck)}<td></td></tr>`;
+  return `<section class="card"><div class="hd hdx"><div><h2>Cut-off time</h2><p>Customers can buy until this time on a cut-off day.</p></div>${mk&&!pt?`<button class="btn" id="manT">Manage</button>`:''}</div>
+  <div class="scroll"><table>${TH(['Cut-off time','Applies','Status'],ck)}<tbody>${row}</tbody></table></div></section>`}
+function histHtml(){const F=['All','Cut-off day','Auctions','Cut-off time'],map={'Cut-off day':'cut','Auctions':'on','Cut-off time':'time'};
+  const list=S.reqs.filter(r=>S.filter==='All'||r.type===map[S.filter]).slice().reverse();
+  const rows=list.map(r=>{let ty,sub,ch;
+    if(r.type==='cut'){ty='Cut-off day';sub=mat(r.k).l;ch=`<span class="old">${dm(r.from)}</span> → <b>${dmy(r.to)}</b>`}
+    else if(r.type==='on'){ty='Auction';sub=`${mat(r.k).l} · ${dm(fromK8(r.ex))}`;ch=r.on?'Off → On':'On → Off'}
+    else{ty='Cut-off time';if(r.op==='new'){sub=r.until?'Date range':'Until changed';ch=`<span class="old">${t12(r.from)}</span> → <b>${t12(r.to)}</b>`+(r.until?`<div class="small">${r.start?dm(r.start):'Next working day'} – ${dm(r.until)}</div>`:'')}
+      else if(r.op==='edit'){sub='Edit date range';ch=`<span class="old">${t12(r.prev.to)} · ${rng(r.prev)}</span><div><b>${t12(r.to)} · ${rng(r)}</b></div>`}
+      else{sub='Reset to 02:00 PM';ch=`<span class="old">${t12(r.prev.to)} · ${rng(r.prev)}</span> → <b>02:00 PM</b>`}}
+    const st=r.status==='pending'?WAIT:r.status==='approved'?'<b class="st">Approved</b>':r.status==='rejected'?'<span class="wait out">Rejected</span>':'<span class="wait out">Cancelled</span>';
+    return `<tr><td><b>${ty}</b><div class="small">${sub}</div></td><td>${ch}</td><td>${r.by}</td><td>${r.at}</td><td>${r.rby||dash}</td><td>${r.rat||dash}</td><td>${st}</td></tr>`}).join('');
+  return `<div class="fl">${F.map(f=>`<button class="fchip" data-f="${f}" aria-pressed="${S.filter===f}">${f}</button>`).join('')}</div>
+  <section class="card"><div class="scroll"><table><thead><tr><th>Request</th><th>Change</th><th>Requested by</th><th>Sent at</th><th>Reviewed by</th><th>Reviewed at</th><th>Status</th></tr></thead><tbody>${rows||`<tr><td colspan="7" class="small">Nothing here yet.</td></tr>`}</tbody></table></div></section>`}
+
+// turn auctions on / off
+function offM(){
+  const sd=(d,n)=>{const x=addD(d,n);return `${DN[x.getDay()]} ${p2(x.getDate())}/${p2(x.getMonth()+1)}`};
+  let lastMo=-1;const list=EX.map(e=>{let h='';if(e.getMonth()!==lastMo){lastMo=e.getMonth();h=`<div class="ddg">${MN[e.getMonth()]} ${e.getFullYear()}</div>`}
+    const n=MATS.filter(m=>!isOn(k8(e),m.k)).length;return h+`<button type="button" class="ddo" role="option" data-ex="${k8(e)}"><span><b>${dmy(e)}</b><span class="small">Cut-offs ${sd(e,-6)} · ${sd(e,-5)}</span></span>${n?`<span class="ddt">${n} off</span>`:''}</button>`}).join('');
+  openM(`<h2>Turn auctions on or off</h2><p>Pick an execution day, then switch the maturities you want to change.</p>
+  <div class="dd"><div class="flab" id="exLab">Execution day</div><button type="button" class="ddb open" id="exBtn" aria-haspopup="listbox" aria-expanded="true" aria-labelledby="exLab exBtn"><span id="exTxt" class="ph">Select an execution day</span><span class="car">⌃</span></button><div class="ddl" id="exList" role="listbox" aria-labelledby="exLab">${list}</div></div>
+  <div><div class="flab">Maturities</div><div id="mats" class="chks"></div></div><div class="sum" id="osum" hidden></div>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="go" disabled>Send for approval</button></div>`);
+  const btn=md.querySelector('#exBtn'),lst=md.querySelector('#exList'),txt=md.querySelector('#exTxt'),box=md.querySelector('#mats'),go=md.querySelector('#go'),sum=md.querySelector('#osum');let ex=null,want={};
+  const setOpen=o=>{lst.hidden=!o;btn.classList.toggle('open',o);btn.setAttribute('aria-expanded',o)};
+  const changed=()=>MATS.filter(m=>ex&&want[m.k]!==undefined&&want[m.k]!==isOn(ex,m.k));
+  const draw=()=>{box.innerHTML=MATS.map(m=>{const p=ex&&pOn(ex,m.k),cur=ex?isOn(ex,m.k):true,v=want[m.k]!==undefined?want[m.k]:cur,chg=ex&&v!==cur;
+      return `<div class="swr${chg?' chg':''}${!ex||p?' dis':''}"><span>${m.l}</span><span style="display:flex;gap:10px;align-items:center">${chg?'<span class="auto" style="margin:0">Changed</span>':''}<span class="small" style="min-width:28px;text-align:right">${p?'Waiting approval':`<b style="color:#1a1a1a">${v?'On':'Off'}</b>`}</span><button type="button" class="tg" role="switch" aria-checked="${v}" aria-label="${m.l}" data-k="${m.k}" ${!ex||p?'disabled':''}></button></span></div>`}).join('');
+    box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;const cur=isOn(ex,k);want[k]=!(want[k]!==undefined?want[k]:cur);draw()});
+    const c=changed();go.disabled=!c.length;sum.hidden=!c.length;if(c.length){const off=c.filter(m=>!want[m.k]).map(m=>m.l.replace(' months','')),on=c.filter(m=>want[m.k]).map(m=>m.l.replace(' months',''));
+      sum.textContent=`${c.length} change${c.length>1?'s':''} on ${dmy(fromK8(ex))}: `+[off.length?off.join(' and ')+' months off':'',on.length?on.join(' and ')+' months back on':''].filter(Boolean).join(', ')+'.'}};
+  btn.onclick=()=>setOpen(lst.hidden);
+  lst.querySelectorAll('.ddo').forEach(o=>o.onclick=()=>{ex=o.dataset.ex;want={};lst.querySelectorAll('.ddo').forEach(x=>x.classList.toggle('on',x===o));txt.textContent=o.querySelector('b').textContent;txt.classList.remove('ph');setOpen(false);draw()});
+  draw();setTimeout(()=>{const f=lst.querySelector('.ddo');f&&f.focus()},0);
+  go.onclick=()=>{const c=changed();if(!c.length)return;closeM();const at=stamp();c.forEach(m=>S.reqs.push({id:S.next++,type:'on',k:m.k,ex,on:want[m.k],by:me(),at,status:'pending'}));render();toast('Sent for approval.')};
+}
+// calendar
+const pop=document.getElementById('pop');let calM;
+function openCal(btn){S.edit=btn.dataset.fld;const c=S.cut[S.edit];const base=S.drafts[S.edit]||c;calM=new Date(base.getFullYear(),base.getMonth(),1);drawCal();
+  const r=btn.getBoundingClientRect();pop.style.left=Math.max(8,Math.min(r.left,innerWidth-330))+'px';pop.style.top=Math.min(r.bottom+6,innerHeight-440)+'px';pop.classList.add('show')}
+function drawCal(){const m=mat(S.edit),c=S.cut[S.edit],sel=S.drafts[S.edit],ex=EXE(m);const y=calM.getFullYear(),mo=calM.getMonth(),pad=new Date(y,mo,1).getDay(),n=new Date(y,mo+1,0).getDate();
+  let cells='';for(let i=0;i<pad;i++)cells+='<span></span>';
+  for(let d=1;d<=n;d++){const x=new Date(y,mo,d);let why='';
+    if(x<today)why='Past';else if(+x===+today&&clock>=S.time)why="Today's cut-off has passed";else if(x>=ex)why=k8(x)===k8(ex)?'Execution day':'After the execution day';else if(x.getDay()===5||x.getDay()===6)why='Weekend';else if(k8(x)===k8(c))why='Current cut-off day';
+    cells+=`<button data-d="${y}-${mo}-${d}" class="${k8(x)===k8(c)?'cur':''}${k8(x)===k8(ex)?' exd':''}${sel&&k8(x)===k8(sel)?' sel':''}" ${why?`disabled title="${why}"`:''} aria-label="${dmy(x)}${why?', '+why:''}">${d}</button>`}
+  const nextOff=new Date(y,mo+1,1)>ex;
+  pop.innerHTML=`<div class="mh"><button id="pm" aria-label="Previous month" ${y<today.getFullYear()||(y===today.getFullYear()&&mo<=today.getMonth())?'disabled':''}>‹</button><span>${MN[mo]} ${y}</span><button id="nm" aria-label="Next month" ${nextOff?'disabled':''}>›</button></div>
+  <div class="cal">${DN.map(d=>`<div class="dw">${d.slice(0,2)}</div>`).join('')}${cells}</div>
+  <div class="leg">Pick a day before the execution day (dashed, ${dm(ex)}). Past days and weekends are off. Today works only before ${t12(S.time)}.</div>`;
+  pop.querySelector('#pm').onclick=()=>{calM=new Date(y,mo-1,1);drawCal()};pop.querySelector('#nm').onclick=()=>{calM=new Date(y,mo+1,1);drawCal()};
+  pop.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{const [yy,mm,dd]=b.dataset.d.split('-').map(Number);const nd=new Date(yy,mm,dd);if(k8(nd)===k8(S.cut[S.edit]))delete S.drafts[S.edit];else S.drafts[S.edit]=nd;pop.classList.remove('show');render()});
+}
+document.addEventListener('click',e=>{if(pop.classList.contains('show')&&!pop.contains(e.target)&&!e.target.closest('[data-fld]'))pop.classList.remove('show')});
+const ov=document.getElementById('ov'),md=document.getElementById('modal');
+function openM(h){md.innerHTML=h;ov.classList.add('show');const f=md.querySelector('select,input,.btn');f&&f.focus()}
+function closeM(){ov.classList.remove('show')}
+ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-close]'))closeM()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeM();pop.classList.remove('show')}});
+let tt;function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+function addReq(q){S.reqs.push({...q,id:S.next++,by:me(),at:stamp(),status:'pending'});render();toast('Sent for approval. Customers see the change once a checker approves it.')}
+function approve(id){const r=S.reqs.find(x=>x.id===id);r.status='approved';r.rby=me();r.rat=stamp();
+  if(r.type==='cut')S.cut[r.k]=r.to;else if(r.type==='on')S.on[r.ex+'|'+r.k]=r.on;
+  else if(r.op==='remove')S.sched=null;else if(r.op==='edit'||r.until)S.sched={to:r.to,start:r.start||addD(today,1),until:r.until,by:r.by,at:r.at,rby:r.rby,rat:r.rat};else S.time=r.to}
+function saveM(k){const m=mat(k),c=S.cut[k],d=S.drafts[k];
+  openM(`<h2>Change the ${m.l} cut-off day?</h2><p>A checker approves it before customers see it.</p>
+  <div class="chgt"><div><span>Cut-off day</span><span><span class="old">${dmy(c)}</span> → <b>${dmy(d)}</b>, ${t12(S.time)}</span></div><div><span>Execution day</span><span>${dmy(EXE(m))} · no change</span></div></div>
+  <div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="go">Yes, change it</button></div>`);
+  md.querySelector('#go').onclick=()=>{delete S.drafts[k];closeM();addReq({type:'cut',k,from:c,to:d})}}
+function what(r){if(r.type==='cut')return `${mat(r.k).l} cut-off: <span class="old">${dm(r.from)}</span> → <b>${dmy(r.to)}</b>`;
+  if(r.type==='on')return `${mat(r.k).l}, ${dmy(fromK8(r.ex))}: turn <b>${r.on?'on':'off'}</b>`;
+  if(r.op==='remove')return `Reset to 02:00 PM (was ${t12(r.prev.to)} · ${rng(r.prev)})`;if(r.op==='edit')return `${t12(r.to)} · <b>${rng(r)}</b>`;
+  return `Cut-off time: <span class="old">${t12(r.from)}</span> → <b>${t12(r.to)}</b>${r.until?` until ${dmy(r.until)}`:''}`}
+function cancelM(id){const r=S.reqs.find(x=>x.id===id);
+  openM(`<h2>Cancel this request?</h2><p>The checker won't see it anymore, and nothing changes for customers.</p><div class="chgt"><div><span>Request</span><span>${what(r)}</span></div><div><span>Sent</span><span>${r.at}</span></div></div>
+  <div class="acts"><button class="btn" data-close>Keep request</button><button class="btn pri" id="go">Yes, cancel it</button></div>`);
+  md.querySelector('#go').onclick=()=>{r.status='cancelled';closeM();render();toast('Request cancelled.')}}
+function togM(ex,k){const m=mat(k),e=fromK8(ex);
+  openM(`<h2>Turn the ${m.l} auction back on?</h2><p>Customers can buy it again for that execution day. A checker approves it first.</p><div class="chgt"><div><span>Execution day</span><span>${dmy(e)}</span></div><div><span>Auction</span><span><span class="old">Off</span> → <b>On</b></span></div></div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="go">Yes, turn it on</button></div>`);
+  md.querySelector('#go').onclick=()=>{closeM();addReq({type:'on',k,ex,on:true})}}
+function timeM(mode){const ed=mode==='edit',sc=S.sched,cur=ed?sc.to:S.time,ch=((Math.floor(cur/60)+11)%12)+1;
+  const canReset=ed||S.time!==840;openM(`<h2>Manage cut-off time</h2><p class="small" style="margin:0">Now: ${ed?`${t12(sc.to)} · ${rng(sc)}, then ${t12(S.time)}`:`${t12(S.time)} · every working day`}</p>
+  <div><div class="flab">New time</div><div style="display:flex;gap:6px;align-items:center"><input class="num" id="hh" inputmode="numeric" maxlength="2" list="hl" aria-label="Hour, 1 to 12" value="${p2(ch)}" autocomplete="off">:<input class="num" id="mm" inputmode="numeric" maxlength="2" list="ml" aria-label="Minutes, 0 to 59" value="${p2(cur%60)}" autocomplete="off"><select id="ap" aria-label="AM or PM"><option ${cur<720?'selected':''}>AM</option><option ${cur>=720?'selected':''}>PM</option></select></div></div>
+  ${ed?'':`<div><button type="button" class="btn link" id="showR" style="padding:0;min-height:28px;font-size:12px;font-weight:500;color:#6b6b6b;-webkit-text-fill-color:#6b6b6b">Set an end date</button></div>`}
+  <div id="rangeBox" ${ed?'':'hidden'}><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><span class="flab" style="margin:0">Date range</span>${ed?'':`<button type="button" class="btn link" id="hideR" style="font-size:12px;padding:0 4px;min-height:24px">Remove</button>`}</div><div style="display:flex;gap:12px;flex-wrap:wrap"><div><label class="flab" for="fromD">From</label><input type="date" id="fromD" class="dte" min="${iso(addD(today,1))}" value="${iso(ed?sc.start:addD(today,7))}"></div><div><label class="flab" for="toD">To</label><input type="date" id="toD" class="dte" min="${iso(addD(today,1))}" value="${iso(ed?sc.until:addD(today,14))}"></div></div></div>
+  <datalist id="hl">${[...Array(12)].map((_,i)=>`<option value="${p2(i+1)}">`).join('')}</datalist><datalist id="ml">${[...Array(12)].map((_,i)=>`<option value="${p2(i*5)}">`).join('')}</datalist>
+  <div class="sum" id="tsum"></div><div id="terr" class="small" style="color:#1a1a1a;font-weight:600"></div>
+  <div class="acts" style="justify-content:space-between">${canReset?`<button type="button" class="btn link" id="resetT" style="padding:0 2px">Reset to 02:00 PM</button>`:'<span></span>'}<span class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="go">Send for approval</button></span></div>`);
+  const $=q=>md.querySelector(q),fd=$('#fromD'),td=$('#toD'),rb=$('#rangeBox');let rOn=ed;const isR=()=>rOn;
+  const read=()=>{const hv=+$('#hh').value,mv=$('#mm').value;if(!(hv>=1&&hv<=12)||mv===''||+mv>59)return null;let h=hv%12;if($('#ap').value==='PM')h+=12;return h*60+ +mv};
+  const sum=()=>{rb.hidden=!isR();const v=read(),st=pd(fd.value),u=pd(td.value);$('#terr').textContent='';
+    $('#tsum').innerHTML=v==null?'Enter a valid time.':isR()?`<b>${t12(v)}</b> from ${st?dmy(st):'…'} until ${u?dmy(u):'…'}. Then back to ${t12(S.time)}.`:`<b>${t12(v)}</b> from the next working day.`};
+  md.querySelectorAll('.num').forEach(n=>{n.oninput=()=>{n.value=n.value.replace(/\D/g,'').slice(0,2);sum()};n.onblur=()=>{if(n.value)n.value=p2(+n.value)};n.onfocus=()=>n.select()});
+  if(canReset)$('#resetT').onclick=()=>removeM();[$('#ap'),fd,td].forEach(x=>{x.onchange=sum;x.oninput=sum});if(!ed){const sr=$('#showR');sr.onclick=()=>{rOn=true;sr.parentNode.hidden=true;sum()};$('#hideR').onclick=()=>{rOn=false;sr.parentNode.hidden=false;sum()}}sum();
+  $('#go').onclick=()=>{const v=read(),er=$('#terr');if(v==null){er.textContent='Enter an hour from 1 to 12 and minutes from 00 to 59.';return}
+    if(isR()){const st=pd(fd.value),u=pd(td.value);if(!st||!u){er.textContent='Pick both days of the range.';return}if(st<=today){er.textContent='The range has to start after today.';return}if(u<st){er.textContent='The end day has to be on or after the start day.';return}
+      if(ed&&v===sc.to&&k8(st)===k8(sc.start)&&k8(u)===k8(sc.until)){er.textContent='Change the time or the dates first.';return}
+      closeM();addReq(ed?{type:'time',op:'edit',from:sc.to,to:v,start:st,until:u,prev:{...sc}}:{type:'time',op:'new',from:S.time,to:v,start:st,until:u});return}
+    if(v===S.time){er.textContent='Pick a time different from the current one.';return}
+    closeM();addReq({type:'time',op:'new',from:S.time,to:v,start:null,until:null})}}
+function removeM(){const sc=S.sched;
+  openM(`<h2>Reset the cut-off time to 02:00 PM?</h2><p>${sc?'The date range ends and cut-off':'Cut-off'} time goes back to 02:00 PM from the next working day. A checker approves it first.</p><div class="chgt"><div><span>Now</span><span>${sc?`${t12(sc.to)} · ${rng(sc)}`:`${t12(S.time)} · every working day`}</span></div><div><span>After</span><span><b>02:00 PM</b> · every working day</span></div></div>
+  <div class="acts"><button class="btn" data-close>Keep it</button><button class="btn pri" id="go">Yes, reset it</button></div>`);
+  md.querySelector('#go').onclick=()=>{closeM();addReq(sc?{type:'time',op:'remove',from:sc.to,to:840,prev:{...sc}}:{type:'time',op:'new',from:S.time,to:840,start:null,until:null})}}
+function okM(id){const r=S.reqs.find(x=>x.id===id);
+  openM(`<h2>Approve this change?</h2><p>Customers see it right after you approve.</p><div class="chgt"><div><span>Request</span><span>${what(r)}</span></div><div><span>Requested by</span><span>${r.by}</span></div><div><span>Date &amp; time</span><span>${r.at}</span></div></div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="go">Yes, approve</button></div>`);
+  md.querySelector('#go').onclick=()=>{approve(id);closeM();render();toast('Approved. Customers now see the change.')}}
+function rejM(id){const r=S.reqs.find(x=>x.id===id);
+  openM(`<h2>Reject this change?</h2><p>Nothing changes for customers. It shows as Rejected in History.</p><div class="chgt"><div><span>Request</span><span>${what(r)}</span></div><div><span>Requested by</span><span>${r.by}</span></div><div><span>Date &amp; time</span><span>${r.at}</span></div></div><div class="acts"><button class="btn" data-close>Cancel</button><button class="btn pri" id="go">Yes, reject</button></div>`);
+  md.querySelector('#go').onclick=()=>{r.status='rejected';r.rby=me();r.rat=stamp();closeM();render();toast('Rejected.')}}
+view.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.fld){openCal(b);return}
+  if(b.dataset.tab){S.tab=b.dataset.tab;render()}
+  else if(b.dataset.f){S.filter=b.dataset.f;render()}
+  else if(b.dataset.undo){delete S.drafts[b.dataset.undo];render()}
+  else if(b.dataset.save)saveM(b.dataset.save);
+  else if(b.dataset.tog){const [ex,k]=b.dataset.tog.split('|');togM(ex,k)}
+  else if(b.id==='manT')timeM(S.sched?'edit':'new');
+  else if(b.id==='offNew')offM();
+  else if(b.id==='seen'){S.reqs.forEach(r=>{if(r.status==='rejected')r.seen=true});render()}
+  else if(b.dataset.seen1){S.reqs.find(r=>r.id===+b.dataset.seen1).seen=true;render()}
+  else if(b.dataset.cancel)cancelM(+b.dataset.cancel);
+  else if(b.dataset.ok)okM(+b.dataset.ok);
+  else if(b.dataset.no)rejM(+b.dataset.no);
+});
+['h','o'].forEach(u=>document.getElementById('as_'+u).onclick=()=>{S.u=u;S.drafts={};pop.classList.remove('show');render()});
+document.getElementById('resetDemo').onclick=()=>{seed();render();closeM();pop.classList.remove('show');toast('Demo reset.')};
+render();
+}
+</script>
+</body>
+</html>
