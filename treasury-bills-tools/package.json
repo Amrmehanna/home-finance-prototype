@@ -1,0 +1,1 @@
+{"name":"treasury-bills-tools","private":true,"type":"module","scripts":{"check":"node compare.mjs","reference":"node compare.mjs --save reference","publish-live":"node publish.mjs"},"dependencies":{"pixelmatch":"^7.1.0","playwright":"^1.49.0","pngjs":"^7.0.0"}}
