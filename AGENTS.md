@@ -6,10 +6,10 @@ This repo is the only source of truth. Nothing may live only on one machine: eve
 
 | Path | Contents | Live link |
 |---|---|---|
-| `treasury-bills/` | Treasury Bills mobile prototype, English and Arabic (`?lang=ar`) | https://amrmehanna.github.io/home-finance-prototype/treasury-bills/ |
-| `treasury-bills-admin/` | Treasury Bills admin portal: maker, checker, history | https://amrmehanna.github.io/home-finance-prototype/treasury-bills-admin/ |
+| `treasury-bills/` | Treasury Bills mobile prototype, English and Arabic (`?lang=ar`) | `https://amrmehanna.github.io/<repo name>/treasury-bills/` |
+| `treasury-bills-admin/` | Treasury Bills admin portal: maker, checker, history | `https://amrmehanna.github.io/<repo name>/treasury-bills-admin/` |
 | `treasury-bills-tools/` | Visual check, publish script, `reference/` images of every screen | |
-| `index.html`, `old.html`, `tools/` | Home Finance, a different prototype. Do not touch it for Treasury Bills work. | |
+| `index.html` | Forwards the root link to the mobile prototype | |
 
 ## Design rules
 
