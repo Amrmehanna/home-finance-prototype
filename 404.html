@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Treasury Bills</title>
+<script>
+// Forwards links that use the old folder names.
+var m=location.pathname.match(/^\/treasury-bills\/(treasury-bills-admin|treasury-bills)(\/|$)/);
+if(m)location.replace('/treasury-bills/'+(m[1]==='treasury-bills-admin'?'admin/':'mobile/')+location.search+location.hash);
+</script></head>
+<body><p>Page not found.</p><p><a href="/treasury-bills/mobile/">Mobile prototype</a> · <a href="/treasury-bills/admin/">Admin portal</a></p></body></html>

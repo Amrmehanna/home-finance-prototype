@@ -8,7 +8,7 @@ import fs from 'fs';import path from 'path';import {execFileSync} from 'child_pr
 const here=path.dirname(fileURLToPath(import.meta.url)),arg=n=>{const i=process.argv.indexOf('--'+n);return i<0?null:process.argv[i+1]};
 const MAX=0.1; // allowed difference per screen, in percent
 const NOW=new Date('2026-12-28T10:00:00+02:00');
-const root=path.join(here,'..'),base=path.join(here,'.baseline'),DIR={mobile:'treasury-bills',admin:'treasury-bills-admin'};
+const root=path.join(here,'..'),base=path.join(here,'.baseline'),DIR={mobile:'mobile',admin:'admin'};
 const page=(dir,app)=>pathToFileURL(path.join(dir,DIR[app],'index.html')).href;
 function baseline(){const git=(...a)=>execFileSync('git',a,{cwd:root,maxBuffer:1e9});try{git('fetch','-q','origin')}catch(e){console.log('Could not fetch, using the last known origin/main')}
   fs.rmSync(base,{recursive:true,force:true});
@@ -71,4 +71,4 @@ for(const [name,flow,app,lang] of jobs){
     if(x.width===y.width&&x.height===y.height){const o=new PNG({width:x.width,height:x.height});pc=pixelmatch(x.data,y.data,o.data,x.width,x.height,{threshold:.1})/(x.width*x.height)*100;fs.writeFileSync(path.join(d,n+'.diff.png'),PNG.sync.write(o))}
     fs.writeFileSync(path.join(d,n+'.published.png'),a.out[n]);fs.writeFileSync(path.join(d,n+'.yours.png'),b.out[n]);
     const ok=pc<=MAX;if(!ok)bad++;console.log(`${ok?'same   ':'CHANGED'} ${name}/${n}  ${pc.toFixed(3)}%`)}}
-await br.close();if(!save){console.log(bad?`\n${bad} screens differ from the published version. See treasury-bills-tools/result.`:'\nEvery screen matches the published version.');process.exit(bad?1:0)}
+await br.close();if(!save){console.log(bad?`\n${bad} screens differ from the published version. See tools/result.`:'\nEvery screen matches the published version.');process.exit(bad?1:0)}
